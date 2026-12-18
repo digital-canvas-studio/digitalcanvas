@@ -77,7 +77,7 @@ const extractResourceValues = (scheduleLike) => {
   return items;
 };
 
-// 금요일·주말에 "관리자만" 예약 가능한 장비 (3D프린터·레이저각인기)
+// 주말(2026년까지는 금요일 포함)에 "관리자만" 예약 가능한 장비 (3D프린터·레이저각인기)
 // 프론트(SpaceReservationForm.js)와 동일 기준: makerSpaceTypes value 패턴 매칭.
 // enum(['3d-printer-01','3d-printer-02','laser-engraver'])과 일치.
 // 주의: 프론트(isAdminOnlyMakerType)와 항상 동일하게 유지할 것.
@@ -98,6 +98,46 @@ const getKstDayOfWeek = (date) => {
   const map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
   return map[weekday];
 };
+
+// KST 기준 날짜 문자열(YYYY-MM-DD). 한국은 서머타임이 없어 +9시간 고정으로 계산.
+const getKstDateString = (date) =>
+  new Date(new Date(date).getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+// 이 날짜(KST)부터 3D프린터·레이저각인기 금요일 예약을 일반 사용자에게 연다. 주말은 계속 관리자 전용.
+// 주의: 프론트(SpaceReservationForm.js MAKER_FRIDAY_OPEN_FROM)와 항상 동일하게 유지할 것.
+const MAKER_FRIDAY_OPEN_FROM = '2027-01-01';
+
+// 관공서 공휴일(대체공휴일 포함). 이 중 평일(월~금)인 날은 관리자 외 예약을 막는다.
+// 출처: 우주항공청 2027년 월력요항(2026-06-29 발표). 매년 6월쯤 다음 해 월력요항이 나오면 추가하고,
+// 임시공휴일(선거일 등)이 지정되면 바로 추가한다.
+// 주의: 프론트(SpaceReservationForm.js KR_HOLIDAYS)와 항상 동일하게 유지할 것.
+const KR_HOLIDAYS = new Set([
+  '2026-12-25', // 금 기독탄신일
+  '2027-01-01', // 금 신정
+  '2027-02-06', // 토 설날 연휴
+  '2027-02-07', // 일 설날
+  '2027-02-08', // 월 설날 연휴
+  '2027-02-09', // 화 대체공휴일(설날)
+  '2027-03-01', // 월 3·1절
+  '2027-05-01', // 토 노동절
+  '2027-05-03', // 월 대체공휴일(노동절)
+  '2027-05-05', // 수 어린이날
+  '2027-05-13', // 목 부처님오신날
+  '2027-06-06', // 일 현충일(대체공휴일 없음)
+  '2027-07-17', // 토 제헌절
+  '2027-07-19', // 월 대체공휴일(제헌절)
+  '2027-08-15', // 일 광복절
+  '2027-08-16', // 월 대체공휴일(광복절)
+  '2027-09-14', // 화 추석 연휴
+  '2027-09-15', // 수 추석
+  '2027-09-16', // 목 추석 연휴
+  '2027-10-03', // 일 개천절
+  '2027-10-04', // 월 대체공휴일(개천절)
+  '2027-10-09', // 토 한글날
+  '2027-10-11', // 월 대체공휴일(한글날)
+  '2027-12-25', // 토 기독탄신일
+  '2027-12-27', // 월 대체공휴일(기독탄신일)
+]);
 
 // Telegram 메시지 전송 함수
 const sendTelegramMessage = (message) => {
@@ -1091,7 +1131,11 @@ app.post('/api/schedules', async (req, res) => {
     // 시간 검증
     const startDate = new Date(start);
     const endDate = new Date(end);
-    
+
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      return res.status(400).json({ error: 'Invalid start or end time' });
+    }
+
     if (startDate >= endDate) {
       return res.status(400).json({ error: 'End time must be after start time' });
     }
@@ -1129,13 +1173,25 @@ app.post('/api/schedules', async (req, res) => {
     // (spaces/equipment 배열은 프론트가 한글 라벨로 보내므로 value 매칭이 불가 → 병합 제거)
     const hasAdminOnlyMaker = gateMakerTypes.some(isAdminOnlyMakerType);
 
-    // 예약 날짜의 요일을 KST 기준으로 판정 (금:5, 토:6, 일:0)
+    // 예약 날짜의 요일·날짜를 KST 기준으로 판정 (금:5, 토:6, 일:0)
     const kstDay = getKstDayOfWeek(startDate);
-    const isFridayOrWeekend = kstDay === 5 || kstDay === 6 || kstDay === 0;
+    const kstDateStr = getKstDateString(startDate);
+    const isWeekend = kstDay === 6 || kstDay === 0;
 
-    if (isFridayOrWeekend && hasAdminOnlyMaker && !isAdminRequest) {
+    // 평일 공휴일: 공간·장비·메이커스페이스 모두 관리자 외 예약 불가 (주말 공휴일은 주말 규칙을 따름)
+    if (!isWeekend && KR_HOLIDAYS.has(kstDateStr) && !isAdminRequest) {
       return res.status(403).json({
-        error: '3D프린터·레이저각인기는 금요일·주말에는 점검일로 관리자 외에는 예약할 수 없습니다.'
+        error: '디지털도화서는 공휴일에는 운영하지 않아 예약할 수 없습니다.'
+      });
+    }
+
+    // 3D프린터·레이저각인기: 주말은 관리자 전용, 금요일은 MAKER_FRIDAY_OPEN_FROM 전까지만 관리자 전용
+    const isClosedFriday = kstDay === 5 && kstDateStr < MAKER_FRIDAY_OPEN_FROM;
+    if ((isWeekend || isClosedFriday) && hasAdminOnlyMaker && !isAdminRequest) {
+      return res.status(403).json({
+        error: isWeekend
+          ? '3D프린터·레이저각인기는 주말에는 관리자 외에는 예약할 수 없습니다.'
+          : '3D프린터·레이저각인기는 2026년까지 금요일은 점검일로 관리자 외에는 예약할 수 없습니다. (2027년 1월 1일부터 금요일 예약 가능)'
       });
     }
     // ────────────────────────────────────────────────────────────────────
