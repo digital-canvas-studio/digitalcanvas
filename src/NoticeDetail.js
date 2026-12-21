@@ -50,6 +50,11 @@ function NoticeDetail() {
     <div className="page-container post-detail-container">
       <h1 className="post-title">{notice.title}</h1>
       <p className="post-date">{formattedDate}</p>
+      {notice.status === 'draft' && (
+        <p style={{ padding: '8px 12px', border: '1px solid currentColor', borderRadius: 6, opacity: 0.8 }}>
+          초안입니다. 아직 홈페이지에 공개되지 않았습니다. 「수정」에서 「홈페이지에 게시」를 켜고 저장하면 공개됩니다.
+        </p>
+      )}
       <div 
         className="post-content"
         dangerouslySetInnerHTML={{ __html: ikRewriteHtml(notice.content, { w: 1600 }) }}

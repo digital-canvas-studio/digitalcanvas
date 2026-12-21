@@ -26,6 +26,8 @@ function NoticeEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
+  const [published, setPublished] = useState(false); // false = 초안(관리자만 보임)
+  const [loaded, setLoaded] = useState(false); // 공지를 다 불러오기 전엔 저장 막음(초안이 실수로 게시되지 않게)
   const [isImageUrlInputVisible, setIsImageUrlInputVisible] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
 
@@ -48,7 +50,9 @@ function NoticeEdit() {
         const response = await api.get(`/api/notices/${id}`);
         const data = response.data;
         setTitle(data.title);
+        setPublished(data.status !== 'draft');
         editor.commands.setContent(data.content);
+        setLoaded(true);
       } catch (error) {
         console.error('Error fetching notice data:', error);
         alert('공지사항 정보를 불러오는데 실패했습니다.');
@@ -60,8 +64,9 @@ function NoticeEdit() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!loaded) return;
     try {
-      await api.put(`/api/notices/${id}`, { title, content: editor.getHTML() });
+      await api.put(`/api/notices/${id}`, { title, content: editor.getHTML(), status: published ? 'published' : 'draft' });
       alert('공지사항이 성공적으로 수정되었습니다.');
       navigate(`/notice/${id}`);
     } catch (error) {
@@ -99,7 +104,21 @@ function NoticeEdit() {
             </div>
           )}
         </div>
-        <button type="submit" className="btn">수정 완료</button>
+        <div style={{ marginBottom: '2rem' }}>
+          <label htmlFor="published" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', gap: 10, cursor: 'pointer', margin: 0, fontWeight: 600, fontSize: '1.1rem' }}>
+            <input
+              type="checkbox"
+              id="published"
+              checked={published}
+              onChange={(e) => setPublished(e.target.checked)}
+              style={{ width: 20, height: 20, minWidth: 20, margin: 0, padding: 0, flex: '0 0 auto', cursor: 'pointer' }}
+            />
+            <span style={{ textAlign: 'left' }}>
+              홈페이지에 게시{published ? '' : ' (지금은 초안 · 관리자만 보임)'}
+            </span>
+          </label>
+        </div>
+        <button type="submit" className="btn" disabled={!loaded}>{loaded ? '수정 완료' : '불러오는 중…'}</button>
       </form>
     </div>
   );

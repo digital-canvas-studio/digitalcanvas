@@ -45,6 +45,9 @@ function Notice() {
                   {new Date(notice.createdAt).toLocaleDateString('ko-KR')}
                 </span>
                 <span className="notice-title">{notice.title}</span>
+                {notice.status === 'draft' && (
+                  <span style={{ marginLeft: 8, fontSize: '0.8em', padding: '1px 6px', border: '1px solid currentColor', borderRadius: 4, opacity: 0.7 }}>초안</span>
+                )}
               </Link>
             </div>
           ))

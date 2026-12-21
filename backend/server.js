@@ -879,7 +879,9 @@ app.get('/api/spaces/:id', async (req, res) => {
 app.get('/api/notices', async (req, res) => {
   try {
     // 필요한 필드만 선택하여 데이터 전송량 감소
-    const notices = await Notice.find()
+    // 초안(status 'draft')은 관리자에게만 보인다(2026-12-21, 학교 AI 플랫폼이 만든 공지 초안)
+    const filter = isAdminToken(req) ? {} : { status: { $ne: 'draft' } };
+    const notices = await Notice.find(filter)
       .select('title author createdAt category status')
       .sort({ createdAt: -1 }) // 최신순 정렬
       .limit(100); // 최대 100개로 제한
@@ -1077,8 +1079,14 @@ app.get('/api/notices/:id', async (req, res) => {
   try {
     // _id가 String으로 저장되어 있으므로 직접 MongoDB 드라이버 사용
     const db = mongoose.connection.db;
-    const notice = await db.collection('notices').findOne({ _id: req.params.id });
-    
+    // 옛 공지는 _id 가 문자열, 새로 만든 공지(관리 화면 · AI 초안)는 ObjectId 라 둘 다 찾는다.
+    const ids = [req.params.id];
+    if (mongoose.Types.ObjectId.isValid(req.params.id) && String(req.params.id).length === 24) {
+      ids.push(new mongoose.Types.ObjectId(req.params.id));
+    }
+    let notice = await db.collection('notices').findOne({ _id: { $in: ids } });
+    if (notice && notice.status === 'draft' && !isAdminToken(req)) notice = null;
+
     if (!notice) {
       console.error(`[DEBUG] Notice not found with ID: ${req.params.id}`);
       return res.status(404).json({ error: 'Notice not found' });
@@ -1843,6 +1851,7 @@ app.delete('/api/trained-users/:id', requireAdmin, async (req, res) => {
 });
 
 // 학교 AI 플랫폼(ai.knuh.ac.kr 외부 API)용 집계 전용 조회 — 이름 없이 숫자 · 시간대만, 헤더 X-AI-Key 필요(환경변수 AI_STATS_KEY)
+require('./aiStats').mountAiNotices(app, { Notice, checkMongoConnection });
 require('./aiStats')(app, {
   Schedule, TrainedUser, koreanNames, extractResourceValues, KR_HOLIDAYS, MAKER_FRIDAY_OPEN_FROM, checkMongoConnection
 });

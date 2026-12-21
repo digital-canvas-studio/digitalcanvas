@@ -325,5 +325,90 @@ function mountAiStats(app, deps) {
   });
 }
 
+// ── 공지 초안(2026-12-21) ──
+// 학교 AI 플랫폼은 공지를 「초안(status: 'draft')」으로만 만든다. 수정 · 삭제 · 게시는 못 한다.
+// 초안은 관리자에게만 보이고, 관리자가 홈페이지 공지 수정 화면에서 「홈페이지에 게시」를 켜야 공개된다.
+const MAX_TITLE = 200;
+const MAX_CONTENT = 20000;
+const MAX_PENDING_DRAFTS = 10;
+const SITE = 'https://knuh-ditdo.kr';
+
+const escapeHtml = (s) => String(s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+// 평문 → 안전한 HTML: 한 줄 = 한 문단(<p>). 홈페이지 공지 편집기는 줄바꿈(<br>)을 지우므로 문단으로만 나눈다.
+// 태그는 모두 글자로 바뀐다(공지 상세가 HTML을 그대로 그리기 때문).
+const textToHtml = (text) => String(text)
+  .replace(/\r\n?/g, '\n')
+  .split('\n')
+  .map((line) => line.trim())
+  .filter(Boolean)
+  .map((line) => `<p>${escapeHtml(line)}</p>`)
+  .join('');
+
+function mountAiNotices(app, { Notice, checkMongoConnection }) {
+  const ready = checkMongoConnection || ((req, res, next) => next());
+  const noStore = (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); };
+  const guard = [noStore, requireAiKey, ready];
+
+  // 최근 공지 목록(제목 · 날짜 · 상태만): 겹치는 공지가 있는지 볼 때
+  app.get('/api/ai/notices', guard, async (req, res) => {
+    try {
+      const rows = await Notice.find().select('title createdAt status').sort({ createdAt: -1 }).limit(20).lean();
+      res.json({
+        source: '디지털도화서 홈페이지 공지사항',
+        generatedAt: kstNowIso(),
+        notices: rows.map((n) => ({
+          id: String(n._id),
+          title: n.title,
+          date: n.createdAt ? kstDateKey(n.createdAt) : null,
+          status: n.status === 'draft' ? '초안(비공개)' : '게시됨',
+        })),
+      });
+    } catch (err) {
+      console.error('[ai/notices GET]', err.message);
+      res.status(500).json({ error: '조회 중 오류' });
+    }
+  });
+
+  // 공지 초안 만들기: { title, content(평문, 빈 줄로 문단 구분) }
+  app.post('/api/ai/notices', guard, async (req, res) => {
+    try {
+      const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+      const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
+      if (!title || !content) {
+        return res.status(400).json({ error: 'title · content(문자열)가 모두 필요합니다.' });
+      }
+      if (title.length > MAX_TITLE || content.length > MAX_CONTENT) {
+        return res.status(400).json({ error: `제목은 ${MAX_TITLE}자, 본문은 ${MAX_CONTENT}자까지입니다.` });
+      }
+      const pending = await Notice.countDocuments({ status: 'draft' });
+      if (pending >= MAX_PENDING_DRAFTS) {
+        return res.status(429).json({ error: `게시 안 된 초안이 ${pending}개 쌓여 있습니다. 홈페이지에서 먼저 정리해 주세요.` });
+      }
+      const saved = await new Notice({
+        title,
+        content: textToHtml(content),
+        author: '디지털도화서',
+        createdAt: new Date(),
+        category: 'general',
+        status: 'draft',
+      }).save();
+      const id = String(saved._id);
+      res.status(201).json({
+        id,
+        status: '초안(비공개)',
+        editUrl: `${SITE}/notice/${id}/edit`,
+        message: '홈페이지에 초안으로 저장했습니다. 관리자가 로그인한 뒤 위 주소에서 내용을 확인하고 「홈페이지에 게시」를 켜야 공개됩니다.',
+      });
+    } catch (err) {
+      console.error('[ai/notices POST]', err.message);
+      res.status(500).json({ error: '저장 중 오류' });
+    }
+  });
+}
+
 module.exports = mountAiStats;
+module.exports.mountAiNotices = mountAiNotices;
 module.exports._test = { countBooking, summarizeBookings, summarizeTraining, monthStartKst, nextMonth, isYm, isYmd, kstMonthKey };
