@@ -1727,6 +1727,11 @@ app.delete('/api/trained-users/:id', authenticateToken, async (req, res) => {
   }
 });
 
+// 학교 AI 플랫폼(ai.knuh.ac.kr 외부 API)용 집계 전용 조회 — 이름 없이 숫자 · 시간대만, 헤더 X-AI-Key 필요(환경변수 AI_STATS_KEY)
+require('./aiStats')(app, {
+  Schedule, TrainedUser, koreanNames, extractResourceValues, KR_HOLIDAYS, MAKER_FRIDAY_OPEN_FROM, checkMongoConnection
+});
+
 // 지난 달 예약 데이터의 개인정보 삭제 (매일 자정 실행)
 // 최적화: 배치 업데이트 사용 및 필요한 필드만 조회
 const cleanupOldReservations = async () => {
