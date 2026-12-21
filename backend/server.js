@@ -1850,6 +1850,9 @@ app.delete('/api/trained-users/:id', requireAdmin, async (req, res) => {
   }
 });
 
+// 홈페이지 그림 저장소(공지 · 프로그램 · 공간 · 팝업 그림을 이 DB에 둠, 2026-12-21)
+require('./images')(app, { mongoose, requireAdmin, checkMongoConnection });
+
 // 학교 AI 플랫폼(ai.knuh.ac.kr 외부 API)용 집계 전용 조회 — 이름 없이 숫자 · 시간대만, 헤더 X-AI-Key 필요(환경변수 AI_STATS_KEY)
 require('./aiStats').mountAiNotices(app, { Notice, checkMongoConnection });
 require('./aiStats')(app, {

@@ -67,7 +67,7 @@ function Home() {
   const [editContent, setEditContent] = useState('');
 
   // 이미지 상태 추가
-  const [mainImage, setMainImage] = useState('https://ik.imagekit.io/gc3jtyt9o/디지털도화서/main.png');
+  const [mainImage, setMainImage] = useState('/images/main.webp');
   const [editMainImage, setEditMainImage] = useState('');
 
   // Tiptap 에디터 인스턴스
@@ -206,7 +206,7 @@ function Home() {
       setBtn1Link(about.btn1Link || '');
       setBtn2Link(about.btn2Link || '');
       setSnsLink(about.snsLink || 'https://www.instagram.com/digitalcanvas_knuh/');
-      setMainImage(about.mainImage || 'https://ik.imagekit.io/gc3jtyt9o/디지털도화서/main.png');
+      setMainImage(about.mainImage || '/images/main.webp');
     }
   }, [about]);
 

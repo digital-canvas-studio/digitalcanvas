@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
+import Image from '@tiptap/extension-image';
 import './HomeEdit.css';
 import api from './api';
+import ImageUploadButton from './ImageUploadButton';
 
-const MenuBar = ({ editor }) => {
+const MenuBar = ({ editor, onImageInsertClick }) => {
   if (!editor) {
     return null;
   }
@@ -17,12 +19,15 @@ const MenuBar = ({ editor }) => {
       <button type="button" onClick={() => editor.chain().focus().toggleItalic().run()} className={editor.isActive('italic') ? 'is-active' : ''}>Italic</button>
       <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} className={editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}>H1</button>
       <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}>H2</button>
+      <button type="button" onClick={onImageInsertClick}>이미지 추가</button>
     </div>
   );
 };
 
 function NoticeNew() {
   const [title, setTitle] = useState('');
+  const [isImageUrlInputVisible, setIsImageUrlInputVisible] = useState(false);
+  const [imageUrl, setImageUrl] = useState('');
   const navigate = useNavigate();
 
   const editor = useEditor({
@@ -31,6 +36,7 @@ function NoticeNew() {
         hardBreak: false,
         heading: { levels: [1, 2] },
       }),
+      Image,
       Placeholder.configure({ placeholder: '내용을 입력하세요...' }),
     ],
     content: '',
@@ -50,6 +56,13 @@ function NoticeNew() {
     }
   };
 
+  const insertImage = (src) => {
+    if (!src || !editor) return;
+    editor.chain().focus().setImage({ src }).run();
+    setImageUrl('');
+    setIsImageUrlInputVisible(false);
+  };
+
   return (
     <div className="page-container">
       <h1 className="edit-title">새 공지사항 작성</h1>
@@ -67,9 +80,16 @@ function NoticeNew() {
         <div className="form-group">
           <label htmlFor="content">내용</label>
           <div className="editor-container">
-            {editor && <MenuBar editor={editor} />}
+            {editor && <MenuBar editor={editor} onImageInsertClick={() => setIsImageUrlInputVisible(!isImageUrlInputVisible)} />}
             <EditorContent editor={editor} className="tiptap-editor" />
           </div>
+          {isImageUrlInputVisible && (
+            <div className="image-url-input-container">
+              <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="이미지 URL을 입력하세요" className="image-url-input" />
+              <button onClick={() => insertImage(imageUrl)} className="image-url-submit-btn" type="button">추가</button>
+              <ImageUploadButton onUploaded={insertImage} />
+            </div>
+          )}
         </div>
         <button type="submit" className="btn">등록</button>
       </form>

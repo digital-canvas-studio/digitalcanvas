@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AuthContext from './context/AuthContext';
 import api from './api';
+import ImageUploadButton from './ImageUploadButton';
 import './PopupEdit.css';
 
 function PopupEdit() {
@@ -170,6 +171,9 @@ function PopupEdit() {
             onChange={handleChange}
             placeholder="https://example.com/image.jpg"
           />
+          <div style={{ marginTop: '0.5rem' }}>
+            <ImageUploadButton className="btn-add-image" onUploaded={(url) => setFormData((prev) => ({ ...prev, imageUrl: url }))} />
+          </div>
           {formData.imageUrl && (
             <div className="image-preview">
               <img src={formData.imageUrl} alt="미리보기" />
@@ -196,6 +200,10 @@ function PopupEdit() {
               <button type="button" onClick={handleAddImage} className="btn-add-image">
                 추가
               </button>
+              <ImageUploadButton
+                className="btn-add-image"
+                onUploaded={(url) => setFormData((prev) => ({ ...prev, imageUrls: [...(prev.imageUrls || []), url] }))}
+              />
             </div>
 
             {(formData.imageUrls && formData.imageUrls.length > 0) ? (

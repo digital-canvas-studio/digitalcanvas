@@ -2,7 +2,6 @@ import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import './Navbar.css';
 import AuthContext from './context/AuthContext';
-import { ikUrl } from './utils/ikUrl';
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -25,7 +24,7 @@ function Navbar() {
     <nav className="navbar">
       <div className="navbar-title">
         <Link to="/" onClick={closeMenu}>
-          <img src={ikUrl("https://ik.imagekit.io/gc3jtyt9o/디지털도화서/logo/logo4.png", { w: 400 })} alt="logo" className="navbar-logo" />
+          <img src="/images/logo4.png" alt="logo" className="navbar-logo" />
           디지털도화서
         </Link>
       </div>

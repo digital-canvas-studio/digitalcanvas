@@ -5,6 +5,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import './HomeEdit.css'; // 공통 에디터 스타일 사용
 import api from './api';
+import ImageUploadButton from './ImageUploadButton';
 
 const MenuBar = ({ editor }) => {
     if (!editor) {
@@ -26,6 +27,7 @@ const MenuBar = ({ editor }) => {
             <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} className={editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}>H1</button>
             <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}>H2</button>
             <button type="button" onClick={addImage}>Add Image</button>
+            <ImageUploadButton className="" label="그림 파일 올리기" onUploaded={(url) => editor.chain().focus().setImage({ src: url }).run()} />
         </div>
     );
 };

@@ -6,6 +6,7 @@ import Placeholder from '@tiptap/extension-placeholder';
 import Image from '@tiptap/extension-image';
 import './HomeEdit.css'; // 스타일 재사용
 import api from './api';
+import ImageUploadButton from './ImageUploadButton';
 
 const MenuBar = ({ editor, onImageInsertClick }) => {
   if (!editor) {
@@ -101,6 +102,7 @@ function NoticeEdit() {
             <div className="image-url-input-container">
               <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="이미지 URL을 입력하세요" className="image-url-input" />
               <button onClick={handleInsertImage} className="image-url-submit-btn" type="button">추가</button>
+              <ImageUploadButton onUploaded={(url) => { editor.chain().focus().setImage({ src: url }).run(); setIsImageUrlInputVisible(false); }} />
             </div>
           )}
         </div>

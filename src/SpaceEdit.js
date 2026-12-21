@@ -6,6 +6,7 @@ import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import './SpaceEdit.css';
 import api from './api';
+import ImageUploadButton from './ImageUploadButton';
 
 const MenuBar = ({ editor, onImageInsertClick }) => {
   if (!editor) {
@@ -104,7 +105,10 @@ function SpaceEdit() {
         </div>
         <div className="form-group">
           <label htmlFor="thumbnailUrl">썸네일 이미지 URL</label>
-          <input type="text" id="thumbnailUrl" name="thumbnailUrl" value={space.thumbnailUrl} onChange={handleChange} />
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <input type="text" id="thumbnailUrl" name="thumbnailUrl" value={space.thumbnailUrl} onChange={handleChange} style={{ flex: 1, minWidth: 0 }} />
+            <ImageUploadButton onUploaded={(url) => setSpace((prev) => ({ ...prev, thumbnailUrl: url }))} />
+          </div>
         </div>
         <div className="form-group">
           <label htmlFor="content">내용</label>
@@ -116,6 +120,7 @@ function SpaceEdit() {
             <div className="image-url-input-container">
               <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="이미지 URL을 입력하세요" className="image-url-input"/>
               <button onClick={handleInsertImage} className="image-url-submit-btn" type="button">추가</button>
+              <ImageUploadButton onUploaded={(url) => { editor.chain().focus().setImage({ src: url }).run(); setIsImageUrlInputVisible(false); }} />
             </div>
           )}
         </div>

@@ -10,6 +10,7 @@
  */
 
 const IK_HOST = 'ik.imagekit.io';
+const OWN_IMAGE = /\/api\/images\/[a-f0-9]{24}$/i; // 쿼리 없는 홈페이지 DB 그림 주소
 
 /** 쿼리스트링을 무시하고 확장자가 .gif 인지 판별(대소문자 무시) */
 function isGif(url) {
@@ -37,6 +38,8 @@ export function ikUrl(url, opts = {}) {
   // 프로토콜 상대 경로(//host/...) 보정
   let out = url.startsWith('//') ? `https:${url}` : url;
 
+  // 홈페이지 DB 그림(/api/images/<id>, 2026-12-21): 목록 · 썸네일(w ≤ 800)은 작은 판
+  if (OWN_IMAGE.test(out)) return opts.w != null && opts.w <= 800 ? `${out}?size=s` : out;
   if (!isImageKit(out)) return out; // 외부/로컬 URL 은 그대로
   if (isGif(out)) return out; // GIF 은 변환 금지
   if (out.includes('?')) return out; // 이미 쿼리 있으면 손대지 않음
