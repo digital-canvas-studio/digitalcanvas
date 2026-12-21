@@ -398,7 +398,9 @@ const ReservationForm = ({ onAddEvent }) => {
 
 function Reservation() {
   const [events, setEvents] = useState([]);
-  const { token } = useContext(AuthContext);
+  const { token, user } = useContext(AuthContext);
+  // 관리자 화면 요소(등록 양식 · 최근 예약 · 신청자 정보 · 삭제)는 관리자 역할일 때만 보인다(2026-12-21)
+  const isAdmin = !!token && !!user && user.role === 'admin';
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [showReservationForm, setShowReservationForm] = useState(false);
@@ -703,7 +705,7 @@ function Reservation() {
         <h1>공간예약신청 일정</h1>
         <div className="header-buttons">
           <button onClick={handleReservationClick} className="btn">공간&장비신청</button>
-          {token && (
+          {isAdmin && (
             <>
               <button onClick={handleTrainedUserManageClick} className="btn btn-secondary">교육이수자 명단</button>
               <button onClick={handleOptionManageClick} className="btn btn-secondary">항목 관리</button>
@@ -838,7 +840,7 @@ function Reservation() {
         eventClick={handleEventClick}
       />
       
-      {token && recentReservations.length > 0 && (
+      {isAdmin && recentReservations.length > 0 && (
         <div className="recent-reservations-container">
           <h2>최근 예약 10건</h2>
           <div className="recent-reservations-list">
@@ -903,7 +905,7 @@ function Reservation() {
         </div>
       )}
       
-      {token && <ReservationForm onAddEvent={handleAddEvent} />}
+      {isAdmin && <ReservationForm onAddEvent={handleAddEvent} />}
 
       {isModalOpen && selectedEvent && (
         <div className="modal-backdrop" onClick={closeModal}>
@@ -912,18 +914,18 @@ function Reservation() {
             <p><strong>날짜:</strong> {selectedEvent.start.toLocaleDateString('ko-KR')}</p>
             <p><strong>시간대:</strong> {selectedEvent.start.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} - {selectedEvent.end.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</p>
             <p><strong>예약내용:</strong> {selectedEvent.title}</p>
-            {token && selectedEvent.extendedProps.userInfo.name && (
+            {isAdmin && selectedEvent.extendedProps.userInfo.name && (
               <p><strong>신청자:</strong> {selectedEvent.extendedProps.userInfo.name}</p>
             )}
-            {token && selectedEvent.extendedProps.userInfo.department && (
+            {isAdmin && selectedEvent.extendedProps.userInfo.department && (
               <p><strong>학과:</strong> {selectedEvent.extendedProps.userInfo.department}</p>
             )}
-            {token && selectedEvent.extendedProps.userInfo.contact && (
+            {isAdmin && selectedEvent.extendedProps.userInfo.contact && (
               <p><strong>연락처:</strong> {selectedEvent.extendedProps.userInfo.contact}</p>
             )}
             <div className="modal-buttons">
               <button onClick={closeModal} className="btn-close-modal">닫기</button>
-              {token && (
+              {isAdmin && (
                 <button onClick={handleDeleteReservation} className="btn-delete-modal">삭제</button>
               )}
             </div>

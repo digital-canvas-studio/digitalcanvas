@@ -200,6 +200,11 @@ app.use((req, res, next) => {
 
 // JWT Secret (환경변수에서 가져오거나 기본값 사용)
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
+// 운영에서 비밀값이 없으면 누구나 기본값으로 관리자 토큰을 만들 수 있으므로 시작하지 않는다(2026-12-21).
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.error('[보안] 운영 환경에 JWT_SECRET 이 없습니다. 서버를 시작하지 않습니다.');
+  process.exit(1);
+}
 
 // Middleware - CORS 완전 개방
 app.use(cors({
@@ -424,7 +429,7 @@ app.get('/api/abouts', async (req, res) => {
   }
 });
 
-app.put('/api/abouts', async (req, res) => {
+app.put('/api/abouts', requireAdmin, async (req, res) => {
   try {
     // findOneAndUpdate를 사용하여 첫 번째 문서를 찾아 업데이트하거나, 문서가 없으면 생성(upsert: true)
     const updatedAbout = await About.findOneAndUpdate({}, req.body, { new: true, upsert: true });
@@ -473,6 +478,61 @@ const authenticateToken = (req, res, next) => {
     next();
   });
 };
+
+// 관리자 전용 게이트(2026-12-21): 로그인 토큰 + role 'admin'. 일반 가입 계정은 403.
+// function 선언(호이스팅)이라 이 줄보다 위에 등록된 라우트에서도 쓸 수 있다.
+function requireAdmin(req, res, next) {
+  authenticateToken(req, res, () => {
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ error: '관리자만 할 수 있습니다.' });
+    }
+    next();
+  });
+}
+
+// 토큰이 관리자 것인지 조용히 판정(공개 조회에서 개인정보를 보여 줄지 정할 때). 실패하면 false.
+function isAdminToken(req) {
+  const h = req.headers['authorization'];
+  const t = h && h.split(' ')[1];
+  if (!t) return false;
+  try {
+    const d = jwt.verify(t, JWT_SECRET);
+    return !!d && d.role === 'admin';
+  } catch (e) {
+    return false;
+  }
+}
+
+// 비관리자에게 내보내는 예약(2026-12-21): 시간 · 자원만 남기고 이름 · 학과 · 연락처 · 신청자 계정 · 제목 속 이름을 뺀다.
+// 허용한 항목(시간 · 상태 · 자원 이름 · notes 의 자원 키)만으로 새로 만든다. 옛 문서의 다른 칸은 따라가지 않는다.
+const PUBLIC_TOP_KEYS = ['_id', 'start', 'end', 'type', 'status', 'createdAt'];
+const LOOKS_PERSONAL = /\d{2,4}-?\d{3,4}-?\d{4}|@/; // 전화번호 · 이메일 모양
+const safeLabels = (arr) => (Array.isArray(arr)
+  ? arr.filter((x) => typeof x === 'string' && x.length <= 60 && !LOOKS_PERSONAL.test(x))
+  : []);
+function toPublicSchedule(doc) {
+  const src = doc && typeof doc.toObject === 'function' ? doc.toObject() : (doc || {});
+  const o = {};
+  PUBLIC_TOP_KEYS.forEach((k) => { if (src[k] !== undefined) o[k] = src[k]; });
+  o.spaces = safeLabels(src.spaces);
+  o.equipment = safeLabels(src.equipment);
+  // 달력은 제목에 '수리중'이 있는지만 본다 → 고정 문구로만 낸다.
+  o.title = typeof src.title === 'string' && src.title.includes('수리중') ? '수리중' : '예약';
+  let parsed = null;
+  try { parsed = src.notes ? JSON.parse(src.notes) : null; } catch (e) { parsed = null; }
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    const kept = {
+      spaceTypes: safeLabels(parsed.spaceTypes),
+      equipmentTypes: safeLabels(parsed.equipmentTypes),
+      makerSpaceTypes: safeLabels(parsed.makerSpaceTypes),
+    };
+    if (parsed.isAdminCreated === true) kept.isAdminCreated = true;
+    o.notes = JSON.stringify(kept);
+  } else {
+    o.notes = '';
+  }
+  return o;
+}
 
 // Auth API routes
 app.post('/api/login', async (req, res) => {
@@ -622,7 +682,7 @@ app.get('/api/programs', async (req, res) => {
 });
 
 // Create new program
-app.post('/api/programs', async (req, res) => {
+app.post('/api/programs', requireAdmin, async (req, res) => {
   try {
     const { title, content, thumbnailUrl, description, startDate, endDate, instructor, maxParticipants, category, status } = req.body;
 
@@ -653,7 +713,7 @@ app.post('/api/programs', async (req, res) => {
 });
 
 // Update program by ID
-app.put('/api/programs/:id', async (req, res) => {
+app.put('/api/programs/:id', requireAdmin, async (req, res) => {
   try {
     const { title, content, thumbnailUrl, description, startDate, endDate, instructor, maxParticipants, category, status } = req.body;
 
@@ -711,7 +771,7 @@ app.get('/api/programs/:id', async (req, res) => {
 });
 
 // Delete program by ID
-app.delete('/api/programs/:id', async (req, res) => {
+app.delete('/api/programs/:id', requireAdmin, async (req, res) => {
   try {
     const program = await Program.findByIdAndDelete(req.params.id);
     if (!program) {
@@ -737,7 +797,7 @@ app.get('/api/spaces', async (req, res) => {
 });
 
 // Create new space
-app.post('/api/spaces', async (req, res) => {
+app.post('/api/spaces', requireAdmin, async (req, res) => {
   try {
     const { title, content, thumbnailUrl, capacity, equipment, status } = req.body;
     const newSpace = new Space({ 
@@ -758,7 +818,7 @@ app.post('/api/spaces', async (req, res) => {
 });
 
 // Update space by ID
-app.put('/api/spaces/:id', async (req, res) => {
+app.put('/api/spaces/:id', requireAdmin, async (req, res) => {
   try {
     const { title, content, thumbnailUrl, capacity, equipment, status } = req.body;
     const updatedSpace = await Space.findByIdAndUpdate(
@@ -785,7 +845,7 @@ app.put('/api/spaces/:id', async (req, res) => {
 });
 
 // Delete space by ID
-app.delete('/api/spaces/:id', async (req, res) => {
+app.delete('/api/spaces/:id', requireAdmin, async (req, res) => {
   try {
     const space = await Space.findByIdAndDelete(req.params.id);
     if (!space) {
@@ -830,7 +890,7 @@ app.get('/api/notices', async (req, res) => {
 });
 
 // Create new notice
-app.post('/api/notices', async (req, res) => {
+app.post('/api/notices', requireAdmin, async (req, res) => {
   try {
     const { title, content, author, category, status } = req.body;
 
@@ -856,7 +916,7 @@ app.post('/api/notices', async (req, res) => {
 });
 
 // Update notice by ID
-app.put('/api/notices/:id', async (req, res) => {
+app.put('/api/notices/:id', requireAdmin, async (req, res) => {
   try {
     const { title, content, author, category, status } = req.body;
 
@@ -887,7 +947,7 @@ app.put('/api/notices/:id', async (req, res) => {
 });
 
 // Delete notice by ID
-app.delete('/api/notices/:id', async (req, res) => {
+app.delete('/api/notices/:id', requireAdmin, async (req, res) => {
   try {
     const notice = await Notice.findByIdAndDelete(req.params.id);
     if (!notice) {
@@ -933,7 +993,7 @@ app.get('/api/about', async (req, res) => {
 });
 
 // Update about information
-app.put('/api/about', async (req, res) => {
+app.put('/api/about', requireAdmin, async (req, res) => {
   try {
     const {
       title,
@@ -1094,10 +1154,14 @@ app.get('/api/schedules', async (req, res) => {
     // populate 최소화 - 필요한 경우에만 사용
     // userId가 있는 경우에만 populate (빈 참조 populate 방지)
     // match 조건 제거: match는 참조된 문서를 필터링하므로 원본 문서가 사라질 수 있음
-    query = query.populate({
-      path: 'userId',
-      select: 'username name'
-    });
+    // 관리자만 신청자 계정 · 이름 · 연락처를 본다(2026-12-21). 비관리자는 시간 · 자원만.
+    const adminView = isAdminToken(req);
+    if (adminView) {
+      query = query.populate({
+        path: 'userId',
+        select: 'username name'
+      });
+    }
     
     // 정렬 및 제한
     // start 필드가 문자열인 경우도 정렬 가능 (ISO 형식)
@@ -1112,7 +1176,7 @@ app.get('/api/schedules', async (req, res) => {
       console.log(`[DEBUG] /api/schedules - 결과 개수:`, schedules.length);
     }
     
-    res.json(schedules);
+    res.json(adminView ? schedules : schedules.map(toPublicSchedule));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -1195,6 +1259,57 @@ app.post('/api/schedules', async (req, res) => {
       });
     }
     // ────────────────────────────────────────────────────────────────────
+
+    // ── 메이커스페이스 주 2회 제한(동일인 = 같은 이름) — 서버 검사(2026-12-21) ──
+    // 공개 예약 목록에서 이름을 뺐기 때문에 화면(SpaceReservationForm.js)의 같은 검사는 더는 이름을 못 본다.
+    // 기준: 예약 날짜가 속한 주(한국 시간 월~일), 3D프린터 · 레이저각인기 각각 그 주 2건까지(이번 신청 포함). 관리자 등록은 예외.
+    if (!isAdminRequest && gateMakerTypes.length > 0) {
+      let applicantName = '';
+      try {
+        const n = notes ? JSON.parse(notes) : {};
+        applicantName = n && typeof n.name === 'string' ? n.name.trim() : '';
+      } catch (e) {
+        applicantName = '';
+      }
+      if (!applicantName) {
+        return res.status(400).json({ error: '3D프린터 · 레이저각인기 신청에는 이름이 필요합니다.' });
+      }
+      {
+        const isPrinter = (t) => typeof t === 'string' && (t.includes('3d-printer') || t.includes('printer'));
+        const isLaser = (t) => typeof t === 'string' && (t.includes('laser') || t.includes('engraver'));
+        const reqPrinter = gateMakerTypes.filter(isPrinter).length;
+        const reqLaser = gateMakerTypes.filter(isLaser).length;
+        const kstMidnight = new Date(`${kstDateStr}T00:00:00+09:00`);
+        const weekStartKst = new Date(kstMidnight.getTime() - ((kstDay + 6) % 7) * 86400000); // 그 주 월요일 00:00 KST
+        const weekEndKst = new Date(weekStartKst.getTime() + 7 * 86400000);
+        const sameWeek = await Schedule.find({
+          $or: [
+            { start: { $gte: weekStartKst, $lt: weekEndKst } },
+            { start: { $gte: weekStartKst.toISOString(), $lt: weekEndKst.toISOString() } }
+          ],
+          status: { $ne: 'cancelled' }
+        }).select('notes').lean();
+        let usedPrinter = 0;
+        let usedLaser = 0;
+        sameWeek.forEach((sch) => {
+          try {
+            const n = sch.notes ? JSON.parse(sch.notes) : null;
+            if (!n || typeof n.name !== 'string' || n.name.trim() !== applicantName) return;
+            const mk = Array.isArray(n.makerSpaceTypes) ? n.makerSpaceTypes : [];
+            usedPrinter += mk.filter(isPrinter).length;
+            usedLaser += mk.filter(isLaser).length;
+          } catch (e) {
+            // JSON 이 아닌 옛 기록은 화면 검사와 같이 무시
+          }
+        });
+        if (reqPrinter > 0 && usedPrinter + reqPrinter > 2) {
+          return res.status(409).json({ error: '3D프린터는 일주일에 2회이상 신청불가합니다.' });
+        }
+        if (reqLaser > 0 && usedLaser + reqLaser > 2) {
+          return res.status(409).json({ error: '레이저각인기는 일주일에 2회이상 신청불가합니다.' });
+        }
+      }
+    }
 
     const scheduleData = {
       title,
@@ -1310,7 +1425,7 @@ ${reservationDetails}
 });
 
 // Delete schedule by ID
-app.delete('/api/schedules/:id', authenticateToken, async (req, res) => {
+app.delete('/api/schedules/:id', requireAdmin, async (req, res) => {
   try {
     const schedule = await Schedule.findById(req.params.id);
     
@@ -1348,7 +1463,7 @@ app.get('/api/schedules/:id', async (req, res) => {
     if (!schedule) {
       return res.status(404).json({ error: 'Schedule not found' });
     }
-    res.json(schedule);
+    res.json(isAdminToken(req) ? schedule : toPublicSchedule(schedule));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -1406,7 +1521,7 @@ app.get('/api/popups/:id', async (req, res) => {
 });
 
 // Create new popup (requires authentication)
-app.post('/api/popups', authenticateToken, async (req, res) => {
+app.post('/api/popups', requireAdmin, async (req, res) => {
   try {
     const { title, message, imageUrl, imageUrls, isActive, startDate, endDate } = req.body;
 
@@ -1436,7 +1551,7 @@ app.post('/api/popups', authenticateToken, async (req, res) => {
 });
 
 // Update popup by ID (requires authentication)
-app.put('/api/popups/:id', authenticateToken, async (req, res) => {
+app.put('/api/popups/:id', requireAdmin, async (req, res) => {
   try {
     const { title, message, imageUrl, imageUrls, isActive, startDate, endDate } = req.body;
 
@@ -1472,7 +1587,7 @@ app.put('/api/popups/:id', authenticateToken, async (req, res) => {
 });
 
 // Delete popup by ID (requires authentication)
-app.delete('/api/popups/:id', authenticateToken, async (req, res) => {
+app.delete('/api/popups/:id', requireAdmin, async (req, res) => {
   console.log('[DEBUG] DELETE /api/popups/:id 호출됨, id:', req.params.id);
   try {
     const id = req.params.id;
@@ -1567,7 +1682,7 @@ app.get('/api/reservation-options', async (req, res) => {
 });
 
 // Create reservation option (requires authentication)
-app.post('/api/reservation-options', authenticateToken, async (req, res) => {
+app.post('/api/reservation-options', requireAdmin, async (req, res) => {
   try {
     const { value, label, category } = req.body;
 
@@ -1594,7 +1709,7 @@ app.post('/api/reservation-options', authenticateToken, async (req, res) => {
 });
 
 // Delete reservation option (requires authentication)
-app.delete('/api/reservation-options/:id', authenticateToken, async (req, res) => {
+app.delete('/api/reservation-options/:id', requireAdmin, async (req, res) => {
   try {
     const option = await ReservationOption.findByIdAndDelete(req.params.id);
     if (!option) {
@@ -1610,7 +1725,7 @@ app.delete('/api/reservation-options/:id', authenticateToken, async (req, res) =
 // ========== Trained Users (교육 이수자) API ==========
 
 // Get all trained users
-app.get('/api/trained-users', async (req, res) => {
+app.get('/api/trained-users', requireAdmin, async (req, res) => {
   try {
     const trainedUsers = await TrainedUser.find().sort({ registeredAt: -1 });
     res.json(trainedUsers);
@@ -1621,7 +1736,7 @@ app.get('/api/trained-users', async (req, res) => {
 });
 
 // Get trained users by equipment type
-app.get('/api/trained-users/:equipmentType', async (req, res) => {
+app.get('/api/trained-users/:equipmentType', requireAdmin, async (req, res) => {
   try {
     const equipmentType = req.params.equipmentType;
     
@@ -1685,7 +1800,7 @@ app.post('/api/trained-users/check', async (req, res) => {
 });
 
 // Register trained user (requires authentication)
-app.post('/api/trained-users', authenticateToken, async (req, res) => {
+app.post('/api/trained-users', requireAdmin, async (req, res) => {
   try {
     const { name, equipmentType } = req.body;
 
@@ -1714,7 +1829,7 @@ app.post('/api/trained-users', authenticateToken, async (req, res) => {
 });
 
 // Delete trained user (requires authentication)
-app.delete('/api/trained-users/:id', authenticateToken, async (req, res) => {
+app.delete('/api/trained-users/:id', requireAdmin, async (req, res) => {
   try {
     const trainedUser = await TrainedUser.findByIdAndDelete(req.params.id);
     if (!trainedUser) {
