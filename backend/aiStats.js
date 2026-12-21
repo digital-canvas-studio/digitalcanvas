@@ -223,7 +223,7 @@ function mountAiStats(app, deps) {
         basis: '홈페이지 「예약 실적」 화면과 같은 셈법: 예약 1건 안의 공간 · 장비 · 3D프린터 · 레이저 항목을 각각 1건으로 센다. 예약 날짜(한국 시간) 기준. 취소 상태도 화면과 같이 포함.',
         generatedAt: kstNowIso(),
         period: { from, to },
-        provisional: to >= nowM ? `${nowM}은 진행 중인 달이라 집계 시각까지의 잠정치` : null,
+        provisional: to >= nowM ? `잠정: ${nowM}은 진행 중인 달이라 집계 시각까지의 숫자` : '확정: 끝난 달만 포함',
         months,
         totals,
       });
@@ -254,7 +254,7 @@ function mountAiStats(app, deps) {
         basis: '이수 등록 건수 = 장비별 등록 1건(3D프린터01 · 02는 따로 셈). 실인원 = 같은 이름을 한 사람으로 셈. 삭제된 등록은 빠짐. 등록 날짜(한국 시간) 기준, 월 단위로만 조회.',
         generatedAt: kstNowIso(),
         period: { from, to },
-        provisional: to >= nowM ? `${nowM}은 진행 중인 달이라 집계 시각까지의 잠정치` : null,
+        provisional: to >= nowM ? `잠정: ${nowM}은 진행 중인 달이라 집계 시각까지의 숫자` : '확정: 끝난 달만 포함',
         ...summary,
       });
     } catch (err) {
