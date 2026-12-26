@@ -740,7 +740,16 @@ app.put('/api/programs/:id', requireAdmin, async (req, res) => {
       }
     });
 
-    const program = await Program.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    let program = null;
+    if (mongoose.isValidObjectId(req.params.id)) {
+      program = await Program.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    }
+    if (!program) {
+      // 과거 복원 데이터 호환: _id 가 문자열로 저장된 문서(상세 조회와 같은 방식). 없던 글을 새로 만들지는 않는다.
+      const col = mongoose.connection.db.collection('program');
+      const { matchedCount } = await col.updateOne({ _id: req.params.id }, { $set: updateData });
+      if (matchedCount) program = await col.findOne({ _id: req.params.id });
+    }
     if (!program) {
       return res.status(404).json({ error: 'Program not found' });
     }
