@@ -10,7 +10,7 @@
   --dh-pad: 32px; /* 바깥 여백 하나 */
   --dh-max: 1760px;
   --dh-nav-h: 64px;
-  --dh-font: 'SUIT', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --dh-font: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --dh-fs-body: 17px;
   --dh-fs-small: 14px; /* 가장 작은 글자 */
   --dh-fs-mid: clamp(26px, 2.3vw, 34px); /* 이름 글자와 본문 사이 */

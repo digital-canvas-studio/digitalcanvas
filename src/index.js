@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
+import './fonts/pretendard/pretendardvariable-dynamic-subset.css'; // 글꼴은 누리집에 직접 둔다(배포 원본 1.3.9 그대로, OFL). 화면에 쓰인 글자 조각만 받는다
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
