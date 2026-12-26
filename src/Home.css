@@ -227,10 +227,14 @@
 /* ── 프로그램: 가장 새것 하나를 크게, 나머지 넷을 옆에 ── */
 .dh-progs-grid {
   --g: 24px; /* 칸 사이 */
-  --t: 48px; /* 작은 포스터 아래 글 높이(두 줄) */
+  --t: 72px; /* 작은 포스터 아래 글 높이(갈래 한 줄 + 제목 두 줄) */
   --r: 36px; /* 줄 사이 */
+  /* 큰 포스터의 아랫선 = 둘째 줄 작은 포스터의 아랫선이 되는 폭.
+     큰 높이 = 작은 높이 × 2 + 글(12 + t) + 줄 사이, 모두 4:5 → 큰 폭 = 작은 폭 × 2 + e */
+  --e: calc((12px + var(--t) + var(--r)) * 0.8);
+  --w: calc((100% - var(--g) * 2 - var(--e)) / 4);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: calc(var(--w) * 2 + var(--e)) var(--w) var(--w);
   column-gap: var(--g);
   row-gap: var(--r);
 }
@@ -241,50 +245,33 @@
   color: var(--dh-ink);
   text-decoration: none;
 }
-.dh-prog-poster {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 5;
-}
-.dh-prog-poster img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain; /* 자르지 않는다 */
-  object-position: left bottom;
-}
 .dh-prog-text {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  display: block;
   height: var(--t);
   margin-top: 12px;
   overflow: hidden;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 24px;
 }
 .dh-prog-kind {
-  margin-right: 8px;
+  display: block;
+  min-height: 24px;
   color: var(--dh-red);
 }
+.dh-prog-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 .dh-prog.is-big {
-  grid-column: span 2;
   grid-row: span 2;
 }
-/* 큰 칸의 글 높이 = 작은 글 둘 + 줄 사이 − 칸 사이 × 1.25 → 위아래가 딱 맞는다 */
+/* 큰 제목이 두 줄이어도 칸을 밀지 않는다(아래 빈 자리로 흐른다) */
 .dh-prog.is-big .dh-prog-text {
-  display: block;
-  height: auto;
-  flex: 1 1 auto;
-  margin-top: 16px;
-}
-.dh-prog.is-big .dh-prog-kind {
-  display: block;
-  margin: 0 0 2px;
+  overflow: visible;
 }
 .dh-prog.is-big .dh-prog-title {
-  display: block;
   font-size: var(--dh-fs-mid);
   font-weight: 800;
   line-height: 1.25;
@@ -298,11 +285,11 @@
 }
 
 /* ── 공간 ───────────────────────────────── */
+/* 이름 다섯 줄의 맨 위 · 맨 아래가 사진의 위 · 아래와 맞는다 */
 .dh-spaces-wide {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   column-gap: 24px;
-  align-items: start;
 }
 .dh-spaces-list,
 .dh-spaces-stack {
@@ -313,6 +300,10 @@
 .dh-spaces-stack {
   display: none;
 }
+.dh-spaces-list {
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+}
 .dh-spaces-list li {
   border-bottom: var(--dh-line);
 }
@@ -320,8 +311,11 @@
   border-top: var(--dh-line);
 }
 .dh-spaces-list a {
-  display: block;
-  padding: 16px 0 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 100%;
   color: var(--dh-ink);
   text-decoration: none;
 }
@@ -334,7 +328,7 @@
 }
 .dh-spaces-text {
   display: block;
-  margin-top: 6px;
+  margin-top: 2px;
 }
 .dh-spaces-list li.is-active .dh-spaces-name {
   color: var(--dh-red);
@@ -342,15 +336,15 @@
 .dh-spaces-photo {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 3;
+  align-self: start;
+  aspect-ratio: 3 / 2;
 }
 .dh-spaces-photo img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: left top;
+  object-fit: cover;
 }
 
 /* ── 디지털도화서란? ─────────────────────── */
@@ -521,98 +515,16 @@
   pointer-events: none;
 }
 
-/* ── 팝업 ───────────────────────────────── */
-.dh-popup-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(27, 25, 24, 0.6);
-}
-.dh-popup {
-  width: min(560px, 100%);
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  background: var(--dh-white);
-  border: var(--dh-edge);
-}
-.dh-popup-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 20px 16px;
-  border-bottom: var(--dh-line);
-}
-.dh-popup-title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-.dh-popup-x,
-.dh-popup-turn button,
-.dh-popup-actions button {
-  min-height: 44px;
-  padding: 0 16px;
-  font: inherit;
-  font-weight: 700;
-  color: var(--dh-ink);
-  background: var(--dh-white);
-  border: 1px solid var(--dh-ink);
-  border-radius: 0;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.dh-popup-x:hover,
-.dh-popup-turn button:hover,
-.dh-popup-actions button:hover {
-  color: var(--dh-white);
-  background: var(--dh-ink);
-}
-.dh-popup-figure {
-  border-bottom: var(--dh-line);
-}
-.dh-popup-image {
-  display: block;
-  width: 100%;
-  max-height: 60vh;
-  object-fit: contain;
-}
-.dh-popup-turn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  border-top: var(--dh-line);
-}
-.dh-popup-message {
-  padding: 18px 20px;
-  white-space: pre-line;
-}
-.dh-popup-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 20px 18px;
-  border-top: var(--dh-line);
-}
-.dh-popup-actions button.is-main {
-  color: var(--dh-white);
-  background: var(--dh-red);
-  border-color: var(--dh-red);
-}
-.dh-popup-actions button.is-main:hover {
-  background: var(--dh-ink);
-  border-color: var(--dh-ink);
-}
-
 /* ── 태블릿: 공간은 사진과 이름을 차례로 ─────── */
 @media (max-width: 899px) {
+  .dh-progs-grid {
+    --g: 16px;
+    --t: 120px;
+  }
+  .dh-prog-title {
+    -webkit-line-clamp: 4;
+    font-size: 16px;
+  }
   .dh-spaces-wide {
     display: none;
   }
@@ -626,17 +538,6 @@
     display: block;
     color: var(--dh-ink);
     text-decoration: none;
-  }
-  /* 차례로 놓을 때는 사진마다 제 비율대로(아래에 빈 틈이 생기지 않게) */
-  .dh-spaces-stack .dh-spaces-photo {
-    aspect-ratio: auto;
-  }
-  .dh-spaces-stack .dh-spaces-photo img {
-    position: static;
-    display: block;
-    height: auto;
-    max-height: 480px;
-    object-fit: contain;
   }
   .dh-spaces-stack .dh-spaces-name {
     margin-top: 12px;
@@ -704,14 +605,16 @@
   .dh-progs-grid {
     --g: 16px;
     --r: 28px;
+    --t: 96px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .dh-prog.is-big {
+    grid-column: span 2;
     grid-row: auto;
   }
-  .dh-prog-text {
-    --t: 72px;
+  .dh-prog-title {
     -webkit-line-clamp: 3;
+    font-size: inherit;
   }
   .dh-prog.is-big .dh-prog-title {
     font-size: 26px;
@@ -725,8 +628,5 @@
   }
   .dh-field-row {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .dh-popup-actions {
-    flex-direction: column-reverse;
   }
 }

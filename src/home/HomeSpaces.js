@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import { ikUrl } from '../utils/ikUrl';
+import { SPACE_FOCUS } from '../pages/spaceFacts';
 
 // 풀이 글은 자료에 있는 말만 쓴다
 const SPACES = [
@@ -69,7 +70,7 @@ function HomeSpaces({ moreLabel, moreLink }) {
           ))}
         </ul>
         <div className="dh-spaces-photo">
-          {now.thumbnailUrl ? <img key={now.title} src={ikUrl(now.thumbnailUrl, { w: 1600 })} alt={`${now.title} 사진`} /> : null}
+          {now.thumbnailUrl ? <img key={now.title} src={ikUrl(now.thumbnailUrl, { w: 1600 })} alt={`${now.title} 사진`} style={{ objectPosition: SPACE_FOCUS[now.title] }} /> : null}
         </div>
       </div>
 
@@ -79,7 +80,7 @@ function HomeSpaces({ moreLabel, moreLink }) {
           <li key={s.title}>
             <Link to={to(s)}>
               <span className="dh-spaces-photo">
-                {s.thumbnailUrl ? <img src={ikUrl(s.thumbnailUrl, { w: 800 })} alt="" loading="lazy" /> : null}
+                {s.thumbnailUrl ? <img src={ikUrl(s.thumbnailUrl, { w: 800 })} alt="" loading="lazy" style={{ objectPosition: SPACE_FOCUS[s.title] }} /> : null}
               </span>
               <span className="dh-spaces-name">{s.title}</span>
               <span className="dh-spaces-text">{s.text}</span>

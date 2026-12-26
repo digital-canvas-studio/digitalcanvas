@@ -4,7 +4,7 @@ import './pages/pages.css';
 import './Space.css';
 import api from './api';
 import { ikUrl } from './utils/ikUrl';
-import { SPACE_ORDER, SPACE_TEXT } from './pages/spaceFacts';
+import { SPACE_ORDER, SPACE_TEXT, SPACE_FOCUS } from './pages/spaceFacts';
 
 // 정해 둔 차례대로, 목록에 없는 이름은 뒤에 붙인다
 const rank = (title) => {
@@ -53,9 +53,9 @@ function Space() {
                 {SPACE_TEXT[space.title] && <span className="sp-text">{SPACE_TEXT[space.title]}</span>}
                 <span className="sp-more">자세히 보기</span>
               </span>
-              {/* 사진은 크게, 위에 글자를 얹지 않는다 */}
+              {/* 사진은 크게, 다섯 장 모두 같은 크기로. 위에 글자를 얹지 않는다 */}
               <span className="sp-photo">
-                <img src={ikUrl(space.thumbnailUrl, { w: 1600 })} alt={`${space.title} 사진`} loading="lazy" />
+                <img src={ikUrl(space.thumbnailUrl, { w: 1600 })} alt={`${space.title} 사진`} loading="lazy" style={{ objectPosition: SPACE_FOCUS[space.title] }} />
               </span>
             </Link>
           </li>

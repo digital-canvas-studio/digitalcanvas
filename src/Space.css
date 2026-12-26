@@ -57,10 +57,8 @@
 .sp-photo img {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 640px;
-  object-fit: contain;
-  object-position: left top;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
 }
 
 /* ── 상세 ── */
@@ -112,9 +110,6 @@
   /* 좁은 화면에서는 사진이 먼저, 이름이 아래 */
   .sp-item .sp-photo {
     order: -1;
-  }
-  .sp-photo img {
-    max-height: 520px;
   }
   .sp-more {
     margin-top: 4px;

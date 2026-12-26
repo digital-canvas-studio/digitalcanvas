@@ -8,11 +8,13 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import TextAlign from '@tiptap/extension-text-align';
-import { ikUrl, ikRewriteHtml } from './utils/ikUrl';
+import { ikRewriteHtml } from './utils/ikUrl';
 import HeritageStage from './home/HeritageStage';
 import OpenBoard from './home/OpenBoard';
 import HomePrograms from './home/HomePrograms';
 import HomeSpaces from './home/HomeSpaces';
+import SitePopup from './popup/SitePopup';
+import { hideToday, isHiddenToday } from './popup/popupLib';
 
 // 자료의 고리가 누리집 안쪽 길이면 같은 창에서, 바깥 주소면 새 창에서 연다
 function Go({ to, className, children }) {
@@ -45,8 +47,6 @@ function Home() {
   const [about, setAbout] = useState({ title: '', content: '' });
   const { token } = useContext(AuthContext);
   const [popup, setPopup] = useState(null);
-  const [showPopup, setShowPopup] = useState(false);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
 
   // 임시: 관리자인 경우 true로 가정
@@ -114,33 +114,7 @@ function Home() {
         timeout: 30000 // 30초 타임아웃
       });
       const data = response.data;
-      console.log('Loaded popup:', data);
-      
-      // imageUrl과 imageUrls를 합치기
-      if (data && data._id) {
-        const allImages = [];
-        if (data.imageUrl) {
-          allImages.push(data.imageUrl);
-        }
-        if (data.imageUrls && data.imageUrls.length > 0) {
-          allImages.push(...data.imageUrls);
-        }
-        
-        // 합쳐진 이미지 배열을 imageUrls로 설정
-        const mergedData = {
-          ...data,
-          imageUrls: allImages.length > 0 ? allImages : data.imageUrls
-        };
-        
-        console.log('Merged images:', allImages);
-        
-        const hasClosedToday = localStorage.getItem(`popup_closed_${data._id}`);
-        if (!hasClosedToday) {
-          setPopup(mergedData);
-          setShowPopup(true);
-          setCurrentImageIndex(0); // 인덱스 초기화
-        }
-      }
+      if (data && data._id && !isHiddenToday(data._id)) setPopup(data);
     } catch (error) {
       // 팝업 로드 실패는 치명적이지 않으므로 조용히 처리
       if (error.code !== 'ECONNABORTED' && !error.message.includes('timeout')) {
@@ -229,82 +203,16 @@ function Home() {
     setEditMode(false);
   };
 
-  const closePopup = (dontShowToday = false) => {
-    if (dontShowToday && popup) {
-      localStorage.setItem(`popup_closed_${popup._id}`, 'true');
-    }
-    setShowPopup(false);
+  const closePopup = (today) => {
+    if (today) hideToday(popup._id);
+    setPopup(null);
   };
 
   const programLink = btn2Link || '/program';
 
   return (
     <div className="dh-root">
-      {/* 팝업 */}
-      {showPopup && popup && (
-        <div className="dh-popup-overlay" onClick={() => closePopup(false)}>
-          <div className="dh-popup" role="dialog" aria-modal="true" aria-label={popup.title} onClick={(e) => e.stopPropagation()}>
-            <div className="dh-popup-head">
-              <h2 className="dh-popup-title">{popup.title}</h2>
-              <button type="button" className="dh-popup-x" onClick={() => closePopup(false)}>닫기</button>
-            </div>
-
-            {/* 여러 그림 넘기기. 넘기는 단추는 그림 위가 아니라 아래에 둔다 */}
-            {((popup.imageUrls && popup.imageUrls.length > 0) || popup.imageUrl) && (
-              <div className="dh-popup-figure">
-                {popup.imageUrls && popup.imageUrls.length > 0 ? (
-                  <>
-                    <img
-                      src={ikUrl(popup.imageUrls[currentImageIndex], { w: 1600 })}
-                      alt={`${popup.title} ${currentImageIndex + 1}`}
-                      className="dh-popup-image"
-                      onError={(e) => {
-                        console.error('Image load error:', popup.imageUrls[currentImageIndex]);
-                        e.target.style.display = 'none';
-                      }}
-                    />
-                    {popup.imageUrls.length > 1 && (
-                      <div className="dh-popup-turn dh-num">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setCurrentImageIndex((prev) =>
-                              prev === 0 ? popup.imageUrls.length - 1 : prev - 1
-                            );
-                          }}
-                        >
-                          이전
-                        </button>
-                        <span>{currentImageIndex + 1} / {popup.imageUrls.length}</span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setCurrentImageIndex((prev) =>
-                              prev === popup.imageUrls.length - 1 ? 0 : prev + 1
-                            );
-                          }}
-                        >
-                          다음
-                        </button>
-                      </div>
-                    )}
-                  </>
-                ) : popup.imageUrl && (
-                  <img src={ikUrl(popup.imageUrl, { w: 1600 })} alt={popup.title} className="dh-popup-image" />
-                )}
-              </div>
-            )}
-
-            <div className="dh-popup-message">{popup.message}</div>
-            <div className="dh-popup-actions">
-              <button type="button" onClick={() => closePopup(true)}>오늘 하루 보지 않기</button>
-              <button type="button" className="is-main" onClick={() => closePopup(false)}>닫기</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {popup && <SitePopup popup={popup} onClose={closePopup} />}
 
       {/* 첫 판: 국가유산 미디어아트 전시실(화면 폭 전부) */}
       <HeritageStage sub={subText}>

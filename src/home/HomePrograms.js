@@ -3,18 +3,14 @@ import { Link } from 'react-router-dom';
 import api from '../api';
 import { ikUrl } from '../utils/ikUrl';
 import { kindOf, glueTitle, byDate } from '../pages/programKind';
+import PosterFrame from '../pages/PosterFrame';
 
 function Poster({ program, big }) {
   return (
     <Link to={`/program/${program._id}`} className={`dh-prog${big ? ' is-big' : ''}`}>
-      {/* 포스터는 자르지 않고, 위에 아무것도 얹지 않는다 */}
-      <span className="dh-prog-poster">
-        {program.thumbnailUrl ? (
-          <img src={ikUrl(program.thumbnailUrl, { w: big ? 1600 : 800 })} alt="" loading="lazy" />
-        ) : null}
-      </span>
+      <PosterFrame id={program._id} src={ikUrl(program.thumbnailUrl, { w: big ? 1600 : 800 })} />
       <span className="dh-prog-text">
-        {kindOf(program.title) && <span className="dh-prog-kind">{kindOf(program.title)}</span>}
+        <span className="dh-prog-kind">{kindOf(program.title)}</span>
         <span className="dh-prog-title">{glueTitle(program.title)}</span>
       </span>
     </Link>

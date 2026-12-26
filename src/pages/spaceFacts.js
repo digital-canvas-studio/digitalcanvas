@@ -9,6 +9,12 @@ export const SPACE_TEXT = {
   메이커스페이스: '3D프린터와 레이저각인기를 쓰는 공간',
 };
 
+// 사진을 모두 같은 칸(3:2)에 넣을 때 남길 자리. 안 적은 곳은 가운데
+export const SPACE_FOCUS = {
+  창작방앗간: '50% 62%',
+  메이커스페이스: '0 50%',
+};
+
 // 본문이 아직 「작성중...」뿐인지(그 글은 화면에 내보이지 않는다)
 export function isUnwritten(html = '') {
   if (/<img\b/i.test(html)) return false;

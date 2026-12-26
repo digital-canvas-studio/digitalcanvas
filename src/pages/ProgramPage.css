@@ -34,13 +34,11 @@
   color: var(--dh-white);
 }
 
-/* ── 목록: 포스터를 자르지 않는다. 가로로 긴 포스터는 두 칸을 써서 줄 높이가 같게 간다 ── */
+/* ── 목록: 그림 칸은 모두 같은 크기(PosterFrame), 갈래와 제목도 줄마다 같은 자리에서 시작한다 ── */
 .pg-grid {
-  --g: 24px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-flow: dense;
-  column-gap: var(--g);
+  column-gap: 24px;
   row-gap: 40px;
 }
 .pg-item {
@@ -50,41 +48,21 @@
   color: var(--dh-ink);
   text-decoration: none;
 }
-.pg-poster {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 5;
+.pg-kind-name {
+  min-height: 24px;
+  margin-top: 12px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--dh-red);
 }
-.pg-poster img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: left bottom;
-}
-.pg-item.is-wide {
-  grid-column: span 2;
-}
-/* 두 칸짜리 상자 높이를 한 칸짜리와 똑같이: (2칸 + 사이) : 한 칸 × 1.25 */
-.pg-item.is-wide .pg-poster {
-  aspect-ratio: auto;
-  height: 0;
-  padding-bottom: calc((100% - var(--g)) * 0.625);
-}
-.pg-text {
+.pg-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  height: 48px;
-  margin-top: 12px;
+  min-height: 48px; /* 제목이 한 줄이든 두 줄이든 줄 사이가 같게 */
   overflow: hidden;
   font-weight: 700;
   line-height: 24px;
-}
-.pg-kind-name {
-  margin-right: 8px;
-  color: var(--dh-red);
 }
 .pg-item:hover .pg-title {
   text-decoration: underline;
@@ -149,13 +127,13 @@
     margin-bottom: 28px;
   }
   .pg-grid {
-    --g: 16px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
     row-gap: 28px;
   }
-  .pg-text {
+  .pg-title {
     -webkit-line-clamp: 3;
-    height: 66px;
+    min-height: 66px;
     font-size: 16px;
     line-height: 22px;
   }
