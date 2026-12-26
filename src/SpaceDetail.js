@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import './pages/pages.css';
 import './PostDetail.css';
+import './Space.css';
 import AuthContext from './context/AuthContext';
 import api from './api';
-import { ikRewriteHtml } from './utils/ikUrl';
+import { ikUrl, ikRewriteHtml } from './utils/ikUrl';
+import { SPACE_TEXT, isUnwritten } from './pages/spaceFacts';
 
 function SpaceDetail() {
   const { id } = useParams();
@@ -41,12 +44,20 @@ function SpaceDetail() {
     }
   };
 
-  if (loading) return <div className="page-container">Loading...</div>;
-  if (error) return <div className="page-container">Error fetching data.</div>;
-  if (!space) return <div className="page-container">No data found.</div>
+  if (loading) return <div className="page-container pages-root"><p className="pages-state">공간을 불러오고 있습니다.</p></div>;
+  if (error) return <div className="page-container pages-root"><p className="pages-state">공간을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p></div>;
+  if (!space) return <div className="page-container pages-root"><p className="pages-state">공간 정보를 찾지 못했습니다.</p></div>
+
+  // 본문이 아직 「작성중...」이면 그 글 대신 대표 사진만 보인다(지어내지 않는다)
+  const unwritten = isUnwritten(space.content);
+  // 본문 첫 줄이 위의 한 줄 소개와 같으면 되풀이하지 않는다
+  const lead = SPACE_TEXT[space.title] || '';
+  const plain = (t) => t.replace(/<[^>]*>|\(Room\)|\s/g, '');
+  const first = (space.content || '').match(/^\s*<p>(.*?)<\/p>/);
+  const body = lead && first && plain(first[1]) === plain(lead) ? space.content.slice(first[0].length) : space.content;
 
   return (
-    <div className="page-container">
+    <div className="page-container pages-root">
       <div className="page-header">
         <h1>{space.title}</h1>
         {token && (
@@ -56,9 +67,24 @@ function SpaceDetail() {
           </div>
         )}
       </div>
-      <div className="post-content" dangerouslySetInnerHTML={{ __html: ikRewriteHtml(space.content, { w: 1600 }) }} />
+      <div className="sp-detail">
+        <div className="sp-detail-words">
+          {lead && <p className="sp-detail-lead">{lead}</p>}
+          <div className="sp-detail-go">
+            <Link to="/reservation" className="btn">이 공간 예약하기</Link>
+            <Link to="/space" className="btn btn-secondary">공간 목록으로</Link>
+          </div>
+        </div>
+        {unwritten ? (
+          <div className="post-content">
+            {space.thumbnailUrl && <img src={ikUrl(space.thumbnailUrl, { w: 1600 })} alt={`${space.title} 사진`} />}
+          </div>
+        ) : (
+          <div className="post-content" dangerouslySetInnerHTML={{ __html: ikRewriteHtml(body, { w: 1600 }) }} />
+        )}
+      </div>
     </div>
   );
 }
 
-export default SpaceDetail; 
+export default SpaceDetail;

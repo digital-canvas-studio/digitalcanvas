@@ -1,0 +1,70 @@
+/* 아래 정보(모든 쪽 공통) */
+.dh-footer {
+  margin-top: 120px;
+  padding-bottom: 56px;
+  font-family: var(--dh-font);
+  color: var(--dh-ink);
+  text-align: left;
+  word-break: keep-all;
+}
+.dh-footer-in {
+  border-top: var(--dh-edge);
+  padding-top: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: 32px;
+  row-gap: 40px;
+}
+.dh-footer-name {
+  margin: 0;
+  font-size: var(--dh-fs-mid);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.dh-footer-facts {
+  margin: 0;
+  font-size: var(--dh-fs-body);
+  line-height: 1.6;
+}
+.dh-footer-facts > div {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  padding: 10px 0;
+  border-bottom: var(--dh-line);
+}
+.dh-footer-facts > div:first-child {
+  padding-top: 0;
+}
+.dh-footer-facts dt {
+  font-weight: 700;
+}
+.dh-footer-facts dd {
+  margin: 0;
+}
+.dh-footer a {
+  color: var(--dh-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--dh-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.dh-footer a:hover {
+  color: var(--dh-red);
+}
+.dh-footer-source {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--dh-fs-small);
+  line-height: 1.6;
+  color: var(--dh-ink-2);
+}
+@media (max-width: 699px) {
+  .dh-footer {
+    margin-top: 80px;
+  }
+  .dh-footer-in {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+}

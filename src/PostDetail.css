@@ -1,75 +1,80 @@
-.post-detail-container {
-  max-width: 800px;
-  margin: 2rem auto;
-  padding: 2rem;
-  background-color: #fff;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-
-.post-title {
-  font-size: 2.2rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-  color: #212529;
-}
-
+/* 상세 쪽의 본문(프로그램 · 공간 · 공지). 본문 HTML은 자료 그대로 보이고 모습만 맞춘다. */
 .post-date {
-  font-size: 1rem;
-  color: #868e96;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid #e9ecef;
-  padding-bottom: 1rem;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-
 .post-content {
-  line-height: 1.8;
-  font-size: 1.1rem;
-  text-align: center;
+  max-width: 40em;
+  font-size: var(--dh-fs-body);
+  line-height: 1.75;
+  color: var(--dh-ink);
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
-
-.post-content img {
-  max-width: 50%;
-  height: auto;
-  display: block;
-  margin: 1.5rem auto;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+.post-content > *:first-child {
+  margin-top: 0;
 }
-
+.post-content p {
+  margin: 0 0 0.7em;
+}
+/* 빈 문단은 줄 하나만큼만 띄운다 */
+.post-content p:empty {
+  margin: 0;
+  height: 0.9em;
+}
 .post-content h1,
 .post-content h2,
 .post-content h3,
 .post-content h4,
 .post-content h5,
 .post-content h6 {
-  margin-top: 2rem;
-  margin-bottom: 1rem;
+  margin: 1.6em 0 0.5em;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--dh-ink) !important;
 }
-
-.post-actions {
-  margin-top: 3rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid #e9ecef;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
+/* 옛 줄바꿈 때문에 한 제목이 여러 줄로 쪼개져 있다. 이어진 제목은 붙여 보인다 */
+.post-content h2 + h2,
+.post-content h3 + h3 {
+  margin-top: 0;
 }
-
-.btn.btn-secondary {
-  background-color: #6c757d;
-  color: white;
+.post-content h2 strong,
+.post-content h3 strong {
+  font-weight: inherit;
 }
-
-.btn.btn-secondary:hover {
-  background-color: #5a6268;
+.post-content ul,
+.post-content ol {
+  margin: 0 0 0.7em;
+  padding-left: 1.3em;
 }
-
-.btn.btn-danger {
-  background-color: #dc3545;
-  color: white;
+.post-content a {
+  color: var(--dh-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--dh-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  word-break: break-all;
 }
-
-.btn.btn-danger:hover {
-  background-color: #c82333;
-} 
+.post-content a:hover {
+  color: var(--dh-red);
+}
+/* 본문 그림은 폭 전체 */
+.post-content img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 28px 0;
+}
+.post-content table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.post-content td,
+.post-content th {
+  border: 1px solid var(--dh-ink);
+  padding: 8px 10px;
+}

@@ -1,17 +1,26 @@
-import React, { useState, useEffect, useContext, useRef } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
+import { Link } from 'react-router-dom';
 import './Home.css';
 import AuthContext from './context/AuthContext';
 import api from './api';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import TextAlign from '@tiptap/extension-text-align';
 import { ikUrl, ikRewriteHtml } from './utils/ikUrl';
+import HeritageStage from './home/HeritageStage';
+import OpenBoard from './home/OpenBoard';
+import HomePrograms from './home/HomePrograms';
+import HomeSpaces from './home/HomeSpaces';
 
-gsap.registerPlugin(ScrollTrigger);
+// 자료의 고리가 누리집 안쪽 길이면 같은 창에서, 바깥 주소면 새 창에서 연다
+function Go({ to, className, children }) {
+  if (to && /^https?:\/\//i.test(to)) {
+    return <a href={to} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>;
+  }
+  return <Link to={to} className={className}>{children}</Link>;
+}
 
 function TiptapToolbar({ editor }) {
   if (!editor) return null;
@@ -35,9 +44,6 @@ function TiptapToolbar({ editor }) {
 function Home() {
   const [about, setAbout] = useState({ title: '', content: '' });
   const { token } = useContext(AuthContext);
-  const heroRef = useRef(null);
-  const aboutCardRef = useRef(null);
-  const featuresRef = useRef([]);
   const [popup, setPopup] = useState(null);
   const [showPopup, setShowPopup] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -48,7 +54,7 @@ function Home() {
 
   // 카드 메시지/버튼 상태
   const [mainText, setMainText] = useState('DIGITAL CANVAS');
-  const [subText, setSubText] = useState('모든 디지털 창작, 한 곳에서.');
+  const [subText, setSubText] = useState('모든 디지털 콘텐츠 작업을 한곳에서');
   const [btn1, setBtn1] = useState('공간 둘러보기');
   const [btn2, setBtn2] = useState('프로그램 보기');
   const [btn1Link, setBtn1Link] = useState('');
@@ -57,7 +63,6 @@ function Home() {
   const [editMode, setEditMode] = useState(false);
 
   // 임시 저장용
-  const [editMain, setEditMain] = useState('');
   const [editSub, setEditSub] = useState('');
   const [editBtn1, setEditBtn1] = useState('');
   const [editBtn2, setEditBtn2] = useState('');
@@ -68,7 +73,6 @@ function Home() {
 
   // 이미지 상태 추가
   const [mainImage, setMainImage] = useState('/images/main.webp');
-  const [editMainImage, setEditMainImage] = useState('');
 
   // Tiptap 에디터 인스턴스
   const editor = useEditor({
@@ -146,61 +150,10 @@ function Home() {
   };
 
   useEffect(() => {
-    // Hero 섹션 페이드인
-    if (heroRef.current) {
-      gsap.fromTo(
-        heroRef.current,
-        { opacity: 0, y: 60 },
-        { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' }
-      );
-    }
-    // 소개 카드 애니메이션
-    if (aboutCardRef.current) {
-      gsap.fromTo(
-        aboutCardRef.current,
-        { opacity: 0, y: 80 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1.1,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: aboutCardRef.current,
-            start: 'top 85%',
-            toggleActions: 'play none none none',
-          },
-        }
-      );
-    }
-    // 주요 서비스 카드 애니메이션
-    featuresRef.current.forEach((el, i) => {
-      if (el) {
-        gsap.fromTo(
-          el,
-          { opacity: 0, y: 60, scale: 0.95 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.9,
-            delay: 0.1 * i,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 90%',
-              toggleActions: 'play none none none',
-            },
-          }
-        );
-      }
-    });
-  }, [about]);
-
-  useEffect(() => {
     // about 데이터가 바뀌면 상태 반영
     if (about) {
       setMainText(about.mainText || 'DIGITAL CANVAS');
-      setSubText(about.subText || '모든 디지털 창작, 한 곳에서.');
+      setSubText(about.subText || '모든 디지털 콘텐츠 작업을 한곳에서');
       setBtn1(about.btn1 || '공간 둘러보기');
       setBtn2(about.btn2 || '프로그램 보기');
       setBtn1Link(about.btn1Link || '');
@@ -234,7 +187,6 @@ function Home() {
   };
 
   const handleEdit = () => {
-    setEditMain(mainText);
     setEditSub(subText);
     setEditBtn1(btn1);
     setEditBtn2(btn2);
@@ -242,7 +194,6 @@ function Home() {
     setEditBtn2Link(btn2Link);
     setEditSnsLink(snsLink);
     setEditContent(about.content || '');
-    setEditMainImage(mainImage || '');
     if (editor) {
       editor.commands.setContent(about.content || '');
     }
@@ -254,14 +205,14 @@ function Home() {
       const htmlContent = editor ? editor.getHTML() : editContent;
       const payload = {
         ...about,
-        mainText: editMain,
+        mainText, // 새 첫 화면에는 나오지 않는 값. 저장된 것을 그대로 지킨다
         subText: editSub,
         btn1: editBtn1,
         btn2: editBtn2,
         btn1Link: editBtn1Link,
         btn2Link: editBtn2Link,
         snsLink: editSnsLink,
-        mainImage: editMainImage,
+        mainImage,
         content: htmlContent,
       };
       
@@ -285,209 +236,161 @@ function Home() {
     setShowPopup(false);
   };
 
+  const programLink = btn2Link || '/program';
+
   return (
-    <div className="apple-main-root">
-      {/* 팝업 모달 */}
+    <div className="dh-root">
+      {/* 팝업 */}
       {showPopup && popup && (
-        <div className="popup-overlay" onClick={() => closePopup(false)}>
-          <div className="popup-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="popup-close" onClick={() => closePopup(false)}>×</button>
-            <h2 className="popup-title">{popup.title}</h2>
-            
-            {/* 여러 이미지 슬라이드 */}
+        <div className="dh-popup-overlay" onClick={() => closePopup(false)}>
+          <div className="dh-popup" role="dialog" aria-modal="true" aria-label={popup.title} onClick={(e) => e.stopPropagation()}>
+            <div className="dh-popup-head">
+              <h2 className="dh-popup-title">{popup.title}</h2>
+              <button type="button" className="dh-popup-x" onClick={() => closePopup(false)}>닫기</button>
+            </div>
+
+            {/* 여러 그림 넘기기. 넘기는 단추는 그림 위가 아니라 아래에 둔다 */}
             {((popup.imageUrls && popup.imageUrls.length > 0) || popup.imageUrl) && (
-              <div className="popup-image-wrapper">
+              <div className="dh-popup-figure">
                 {popup.imageUrls && popup.imageUrls.length > 0 ? (
                   <>
-                    <img 
-                      src={ikUrl(popup.imageUrls[currentImageIndex], { w: 1600 })} 
-                      alt={`${popup.title} ${currentImageIndex + 1}`} 
-                      className="popup-image"
+                    <img
+                      src={ikUrl(popup.imageUrls[currentImageIndex], { w: 1600 })}
+                      alt={`${popup.title} ${currentImageIndex + 1}`}
+                      className="dh-popup-image"
                       onError={(e) => {
                         console.error('Image load error:', popup.imageUrls[currentImageIndex]);
                         e.target.style.display = 'none';
                       }}
                     />
                     {popup.imageUrls.length > 1 && (
-                      <>
-                        <button 
-                          className="popup-image-prev" 
+                      <div className="dh-popup-turn dh-num">
+                        <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setCurrentImageIndex((prev) => 
+                            setCurrentImageIndex((prev) =>
                               prev === 0 ? popup.imageUrls.length - 1 : prev - 1
                             );
                           }}
                         >
-                          ◀
+                          이전
                         </button>
-                        <button 
-                          className="popup-image-next" 
+                        <span>{currentImageIndex + 1} / {popup.imageUrls.length}</span>
+                        <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setCurrentImageIndex((prev) => 
+                            setCurrentImageIndex((prev) =>
                               prev === popup.imageUrls.length - 1 ? 0 : prev + 1
                             );
                           }}
                         >
-                          ▶
+                          다음
                         </button>
-                        <div className="popup-image-indicator">
-                          {currentImageIndex + 1} / {popup.imageUrls.length}
-                        </div>
-                      </>
-                    )}
-                    {popup.imageUrls.length === 1 && (
-                      <div className="popup-image-indicator">
-                        1 / 1
                       </div>
                     )}
                   </>
                 ) : popup.imageUrl && (
-                  <img src={ikUrl(popup.imageUrl, { w: 1600 })} alt={popup.title} className="popup-image" />
+                  <img src={ikUrl(popup.imageUrl, { w: 1600 })} alt={popup.title} className="dh-popup-image" />
                 )}
               </div>
             )}
-            
-            <div className="popup-message">{popup.message}</div>
-            <div className="popup-actions">
-              <button className="popup-btn-today" onClick={() => closePopup(true)}>
-                오늘 하루 보지 않기
-              </button>
-              <button className="popup-btn-close" onClick={() => closePopup(false)}>
-                닫기
-              </button>
+
+            <div className="dh-popup-message">{popup.message}</div>
+            <div className="dh-popup-actions">
+              <button type="button" onClick={() => closePopup(true)}>오늘 하루 보지 않기</button>
+              <button type="button" className="is-main" onClick={() => closePopup(false)}>닫기</button>
             </div>
           </div>
         </div>
       )}
-      
-      {/* 카드 바깥 상단 타이틀/슬로건 */}
-      <div className="apple-hero-header-row">
-        <h1 className="apple-title">한국전통문화대학교</h1>
-        <span className="apple-slogan">창의와 디지털이 만나는 공간</span>
-      </div>
-      {/* 대형 라운드 이미지/메시지 박스 */}
-      <div className="apple-hero-box">
-        <div className="apple-hero-flexrow">
-          <div className="apple-hero-leftcol">
-            {editMode ? (
-              <>
-                <input className="edit-input main" value={editMain} onChange={e => setEditMain(e.target.value)} />
+
+      {/* 첫 판: 국가유산 미디어아트 전시실(화면 폭 전부) */}
+      <HeritageStage sub={subText}>
+        <Link to="/reservation" className="is-red">예약하기</Link>
+        <Go to={programLink}>{btn2}</Go>
+      </HeritageStage>
+
+      <div className="dh-wrap">
+        {/* 빈 시간 판: 첫머리가 첫 화면 아래에 걸쳐 보인다 */}
+        <OpenBoard />
+
+        <HomePrograms />
+
+        <HomeSpaces moreLabel={btn1} moreLink={btn1Link || '/space'} />
+
+        {/* 디지털도화서란? 자료의 content를 그대로 보인다 */}
+        <section className="dh-section dh-about">
+          {editMode ? (
+            <div className="dh-edit">
+              <h2 className="dh-mid">첫 화면 편집</h2>
+              <label className="dh-field">
+                <span>한 줄 소개</span>
                 <input className="edit-input sub" value={editSub} onChange={e => setEditSub(e.target.value)} />
-                {/* 이미지 URL 입력 및 미리보기 */}
-                <div style={{margin:'1rem 0'}}>
-                  <input className="edit-input img" value={editMainImage} onChange={e => setEditMainImage(e.target.value)} placeholder="대표 이미지 URL" style={{width: '80%'}} />
-                  <div style={{marginTop:'0.5rem'}}>
-                    <img src={editMainImage || 'https://via.placeholder.com/320x120?text=Digital+Canvas'} alt="미리보기" style={{maxWidth:320, maxHeight:120, borderRadius:8, border:'1px solid #eee'}} />
-                  </div>
-                </div>
-                <div className="apple-hero-buttons">
-                  <div style={{display:'flex', flexDirection:'column', alignItems:'flex-start', gap:'0.5rem'}}>
-                    <div style={{display:'flex', gap:'0.5rem', alignItems:'center'}}>
-                      <input className="edit-input btn" value={editBtn1} onChange={e => setEditBtn1(e.target.value)} placeholder="공간 둘러보기 텍스트" />
-                      <input className="edit-input btn-link" value={editBtn1Link} onChange={e => setEditBtn1Link(e.target.value)} placeholder="공간 둘러보기 링크" style={{width:180}} />
-                    </div>
-                    <div style={{display:'flex', gap:'0.5rem', alignItems:'center'}}>
-                      <input className="edit-input btn" value={editBtn2} onChange={e => setEditBtn2(e.target.value)} placeholder="프로그램 보기 텍스트" />
-                      <input className="edit-input btn-link" value={editBtn2Link} onChange={e => setEditBtn2Link(e.target.value)} placeholder="프로그램 보기 링크" style={{width:180}} />
-                    </div>
-                    <div style={{display:'flex', gap:'0.5rem', alignItems:'center'}}>
-                      <input className="edit-input btn-link" value={editSnsLink} onChange={e => setEditSnsLink(e.target.value)} placeholder="SNS 링크 (인스타그램 등)" style={{width:'100%', minWidth: 300}} />
-                    </div>
-                  </div>
-                </div>
-                <div className="edit-btn-row">
-                  <button className="apple-btn" onClick={handleSave}>저장</button>
-                  <button className="apple-btn outline" onClick={handleCancel}>취소</button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="apple-hero-maintext">{mainText}</div>
-                <div className="apple-hero-subtext">{subText}</div>
-                <img
-                  src={ikUrl(mainImage, { w: 1600 })}
-                  alt="디지털캔버스 대표 이미지"
-                  className="apple-hero-mainimg"
-                  onError={e => { e.target.onerror=null; e.target.src='https://via.placeholder.com/320x120?text=Digital+Canvas'; }}
-                />
-                <div className="apple-hero-buttons">
-                  {btn1Link ? (
-                    <a href={btn1Link} target="_blank" rel="noopener noreferrer" className="apple-btn">{btn1}</a>
-                  ) : (
-                    <button className="apple-btn">{btn1}</button>
-                  )}
-                  {btn2Link ? (
-                    <a href={btn2Link} target="_blank" rel="noopener noreferrer" className="apple-btn outline">{btn2}</a>
-                  ) : (
-                    <button className="apple-btn outline">{btn2}</button>
-                  )}
-                  {snsLink && (
-                    <a 
-                      href={snsLink} 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="apple-btn sns-btn"
-                    >
-                      SNS 바로가기
-                    </a>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-          <div className="apple-hero-rightcol">
-            {isLoading && !editMode ? (
-              <div className="loading-text-home">
-                Loading...
+              </label>
+              <div className="dh-field-row">
+                <label className="dh-field">
+                  <span>공간 단추 글</span>
+                  <input className="edit-input btn" value={editBtn1} onChange={e => setEditBtn1(e.target.value)} placeholder="공간 둘러보기 텍스트" />
+                </label>
+                <label className="dh-field">
+                  <span>공간 단추 고리</span>
+                  <input className="edit-input btn-link" value={editBtn1Link} onChange={e => setEditBtn1Link(e.target.value)} placeholder="공간 둘러보기 링크" />
+                </label>
               </div>
-            ) : (
-              <>
-                {!editMode && about.content && (
-                  <div
-                    className="apple-hero-about-html"
-                    dangerouslySetInnerHTML={{ __html: ikRewriteHtml(about.content, { w: 1600 }) }}
-                  />
-                )}
-                {editMode && editor && (
+              <div className="dh-field-row">
+                <label className="dh-field">
+                  <span>프로그램 단추 글</span>
+                  <input className="edit-input btn" value={editBtn2} onChange={e => setEditBtn2(e.target.value)} placeholder="프로그램 보기 텍스트" />
+                </label>
+                <label className="dh-field">
+                  <span>프로그램 단추 고리</span>
+                  <input className="edit-input btn-link" value={editBtn2Link} onChange={e => setEditBtn2Link(e.target.value)} placeholder="프로그램 보기 링크" />
+                </label>
+              </div>
+              <label className="dh-field">
+                <span>SNS 고리</span>
+                <input className="edit-input btn-link" value={editSnsLink} onChange={e => setEditSnsLink(e.target.value)} placeholder="SNS 링크 (인스타그램 등)" />
+              </label>
+              <div className="dh-field">
+                <span>소개 글</span>
+                {editor && (
                   <div className="tiptap-editor-wrap">
                     <TiptapToolbar editor={editor} />
                     <EditorContent editor={editor} />
                   </div>
                 )}
-              </>
-            )}
-          </div>
-        </div>
+              </div>
+              <div className="edit-btn-row">
+                <button type="button" className="dh-btn is-red" onClick={handleSave}>저장</button>
+                <button type="button" className="dh-btn" onClick={handleCancel}>취소</button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {isLoading ? (
+                <p className="dh-state">소개 글을 불러오고 있습니다.</p>
+              ) : (
+                about.content && (
+                  <div
+                    className="dh-about-html"
+                    dangerouslySetInnerHTML={{ __html: ikRewriteHtml(about.content, { w: 1600 }) }}
+                  />
+                )
+              )}
+              {/* 편집 단추: 로그인한 관리자에게만 */}
+              {isAdmin && token && (
+                <div className="dh-about-edit">
+                  <button type="button" className="dh-btn" onClick={handleEdit}>편집</button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
       </div>
-      {/* 편집 버튼: 로그인+관리자만 카드 밖에 노출 */}
-      {!editMode && isAdmin && token && (
-        <div style={{textAlign:'center', margin:'1.5rem 0 2.5rem 0'}}>
-          <button className="apple-btn" onClick={handleEdit}>편집</button>
-        </div>
-      )}
-
-      {/* 한 줄 메시지 섹션 */}
-      <section className="apple-section">
-        <h2 className="apple-headline">모든 디지털 콘텐츠 작업을 한곳에서</h2>
-        <p className="apple-desc">
-          아이디어 기획, 디지털 목업, 사진·영상 촬영, 교육콘텐츠 제작까지<br/>
-          모든 과정을 한 공간에서 경험하세요.
-        </p>
-      </section>
-
-      {/* 4개 서비스 카드 섹션 */}
-      <section className="apple-section">
-        <div className="apple-feature-row">
-          <div className="circle-card"><span className="circle-label">기획 & 융합</span></div>
-          <div className="circle-card"><span className="circle-label">디지털 목업</span></div>
-          <div className="circle-card"><span className="circle-label">미디어<br/>콘텐츠제작</span></div>
-          <div className="circle-card"><span className="circle-label">교육<br/>콘텐츠제작</span></div>
-        </div>
-      </section>
     </div>
   );
 }
 
-export default Home; 
+export default Home;

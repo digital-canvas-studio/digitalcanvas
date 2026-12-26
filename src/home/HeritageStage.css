@@ -1,0 +1,264 @@
+/* 첫 판 = 국가유산 미디어아트 전시실. 어두운 벽 하나, 붉은 줄은 움직이는 하나뿐. */
+.hs {
+  --hs-wall: #0b0a0a;
+  --hs-cell: clamp(104px, 9vw, 135px); /* 이름 글자 한 칸 */
+  position: relative;
+  height: calc(100vh - var(--dh-nav-h) - 88px);
+  min-height: 620px;
+  overflow: hidden;
+  background: var(--hs-wall);
+  color: var(--dh-white);
+}
+@supports (height: 100svh) {
+  .hs {
+    height: calc(100svh - var(--dh-nav-h) - 88px);
+  }
+}
+/* 유산이 서는 벽: 메뉴 아래 줄부터 첫 판 바닥까지 */
+.hs-wall {
+  position: absolute;
+  inset: 0;
+}
+.hs-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* WebGL이 안 될 때: 다보탑 정지 그림(네모 한 장, 탑이 가운데) */
+.hs-still {
+  position: absolute;
+  left: 61.5%;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  transform: translateX(-50%);
+}
+.hs.is-still .hs-canvas {
+  display: none;
+}
+.hs.is-still .hs-line {
+  top: 0;
+  bottom: auto;
+}
+/* 움직이는 붉은 줄. 쉴 때는 메뉴 아래 자리에 있다 */
+.hs-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--dh-red);
+  will-change: transform;
+}
+.hs-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  max-width: var(--dh-max);
+  margin: 0 auto;
+  padding: 0 var(--dh-pad) 32px;
+  pointer-events: none;
+}
+.hs-left,
+.hs-right {
+  pointer-events: auto;
+}
+/* 왼쪽 아래: 이름(벽 글자) → 한 줄 소개 → 단추 */
+.hs-left {
+  width: calc(3 * var(--hs-cell));
+  flex: 0 0 auto;
+}
+.hs-name {
+  display: grid;
+  grid-template-columns: repeat(3, var(--hs-cell));
+  margin: 0 0 0 calc(var(--hs-cell) * -0.06); /* 획의 왼쪽 끝을 로고 왼쪽 끝에 맞춘다 */
+  padding: 0;
+  color: var(--dh-white) !important;
+}
+.hs-name-cell {
+  display: block;
+  width: var(--hs-cell);
+  height: var(--hs-cell);
+}
+.hs-sub {
+  margin: 12px 0 20px;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.hs-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hs-go a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid var(--dh-white);
+  color: var(--dh-white);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hs-go a.is-red {
+  border-color: var(--dh-red);
+  background: var(--dh-red);
+}
+.hs-go a:hover {
+  border-color: var(--dh-white);
+  background: var(--dh-white);
+  color: var(--dh-ink);
+}
+/* 오른쪽 아래: 명제표 + 유산 고르기 */
+.hs-right {
+  flex: 0 0 auto;
+}
+.hs-label {
+  margin: 0 0 12px;
+}
+.hs-label strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.hs-label span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--dh-fs-body);
+}
+.hs-pick {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 52px; /* 왼쪽 단추 줄과 같은 높이 */
+}
+.hs-pick button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--dh-white);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  /* 지금 것은 붉은 밑줄 */
+  box-shadow: inset 0 -3px 0 transparent;
+}
+.hs-pick button:hover,
+.hs-pick button.is-on {
+  box-shadow: inset 0 -3px 0 var(--dh-red);
+}
+.hs-pick button.is-on {
+  font-weight: 800;
+}
+.hs-pick .hs-pause {
+  margin-left: 4px;
+  padding: 0 14px;
+  border: 1px solid var(--dh-white);
+  box-shadow: none;
+}
+.hs-pick .hs-pause:hover {
+  background: var(--dh-white);
+  color: var(--dh-ink);
+  box-shadow: none;
+}
+.hs a:focus-visible,
+.hs button:focus-visible {
+  outline: 3px solid var(--dh-white);
+  outline-offset: 2px;
+}
+
+/* 좁거나 세로로 긴 화면: 위에 유산, 그 아래 명제표 · 고르기 한 줄, 이름 두 줄 → 소개 → 단추 */
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  .hs {
+    --hs-cell: clamp(64px, 17vw, 132px);
+    height: auto;
+    min-height: 0;
+  }
+  .hs-wall {
+    position: relative;
+    inset: auto;
+    height: 50vh;
+  }
+  @supports (height: 100svh) {
+    .hs-wall {
+      height: 50svh;
+    }
+  }
+  .hs-still {
+    left: 50%;
+  }
+  .hs-in {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-bottom: 20px;
+  }
+  .hs-right {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 16px;
+    padding: 6px 0 10px;
+  }
+  .hs-label {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .hs-label strong {
+    font-size: 22px;
+  }
+  .hs-label span {
+    margin: 0;
+  }
+  .hs-pick {
+    min-height: 44px;
+    gap: 16px;
+  }
+  .hs-left {
+    width: auto;
+  }
+  .hs-sub {
+    margin: 8px 0 14px;
+    font-size: 22px;
+  }
+}
+@media (max-width: 699px) {
+  .hs-right {
+    display: block;
+    padding: 4px 0 6px;
+  }
+  .hs-label strong {
+    font-size: 20px;
+  }
+  .hs-pick {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hs-pick .hs-pause {
+    margin-left: 0;
+  }
+  .hs-go a {
+    flex: 1 1 0;
+    padding: 0 12px;
+  }
+}

@@ -1,7 +1,10 @@
 import React, { useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import './App.css';
+import './theme.css';
+import './admin.css';
 import Navbar from './Navbar';
+import Footer from './Footer';
 import Home from './Home';
 import Space from './Space';
 import SpaceNew from './SpaceNew';
@@ -54,6 +57,7 @@ function App() {
           <Route path="/statistics" element={<Statistics />} />
         </Routes>
       </main>
+        <Footer />
       </div>
   );
 }

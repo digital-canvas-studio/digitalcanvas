@@ -1,40 +1,98 @@
-.notice-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
+/* 공지 목록. 날짜 칸 + 제목 칸, 가장 새 글은 앞부분을 함께 보인다. */
 .notice-item {
-  border-radius: 8px;
-  transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  border-top: var(--dh-line);
 }
-
-.notice-item:hover {
-  background-color: #f8f9fa;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+.notice-item:first-child {
+  border-top: 0;
 }
-
+.notice-item:last-child {
+  border-bottom: var(--dh-line);
+}
 .notice-item-link {
-  display: flex;
-  align-items: center;
-  padding: 1.25rem 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 24px;
+  align-items: baseline;
+  padding: 22px 0 24px;
+  color: var(--dh-ink);
   text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  position: relative;
-  z-index: 1;
-  pointer-events: auto;
 }
-
+.notice-item.is-first .notice-item-link {
+  padding: 0 0 40px;
+}
 .notice-date {
-  font-size: 0.9rem;
-  color: #868e96;
-  width: 120px;
-  flex-shrink: 0;
+  font-weight: 600;
 }
-
+.notice-words {
+  display: block;
+  min-width: 0;
+}
 .notice-title {
-  font-size: 1.05rem;
-  font-weight: 500;
-  color: #343a40;
-} 
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.notice-item.is-first .notice-date {
+  font-size: var(--dh-fs-mid);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.notice-item.is-first .notice-title {
+  font-size: clamp(30px, 3.4vw, 48px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.notice-lead {
+  display: block;
+  max-width: 38em;
+  margin-top: 20px;
+  line-height: 1.75;
+}
+.notice-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--dh-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.notice-item-link:hover .notice-title,
+.notice-item-link:hover .notice-more {
+  color: var(--dh-red);
+}
+/* 공지 상세: 날짜는 왼쪽 칸, 글은 오른쪽 칸 */
+.notice-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 24px;
+  align-items: start;
+}
+.notice-detail .post-date {
+  font-size: var(--dh-fs-mid);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.page-container .page-header h1.notice-head-title {
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 899px) {
+  .notice-item-link,
+  .notice-detail {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .notice-detail {
+    row-gap: 24px;
+  }
+  .notice-item.is-first .notice-date,
+  .notice-detail .post-date {
+    font-size: 20px;
+  }
+}

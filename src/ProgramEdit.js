@@ -24,7 +24,7 @@ const MenuBar = ({ editor, onImageInsertClick }) => {
 function ProgramEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [programData, setProgramData] = useState({ title: '', thumbnailUrl: '' });
+  const [programData, setProgramData] = useState({ title: '', thumbnailUrl: '', startDate: '' });
   const [isImageUrlInputVisible, setIsImageUrlInputVisible] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
 
@@ -46,7 +46,7 @@ function ProgramEdit() {
       try {
         const response = await api.get(`/api/programs/${id}`);
         const data = response.data;
-        setProgramData({ title: data.title, thumbnailUrl: data.thumbnailUrl });
+        setProgramData({ title: data.title, thumbnailUrl: data.thumbnailUrl, startDate: data.startDate ? String(data.startDate).slice(0, 10) : '' });
         editor.commands.setContent(data.content);
       } catch (error) {
         console.error("Error fetching program:", error);
@@ -98,6 +98,10 @@ function ProgramEdit() {
             <input type="text" id="thumbnailUrl" name="thumbnailUrl" value={programData.thumbnailUrl} onChange={handleChange} required style={{ flex: 1, minWidth: 0 }} />
             <ImageUploadButton onUploaded={(url) => setProgramData((prev) => ({ ...prev, thumbnailUrl: url }))} />
           </div>
+        </div>
+        <div className="form-group">
+          <label htmlFor="startDate">진행 날짜 (지난 프로그램을 나중에 올릴 때만. 비우면 올린 날 순서로 놓입니다)</label>
+          <input type="date" id="startDate" name="startDate" value={programData.startDate} onChange={handleChange} />
         </div>
         <div className="form-group">
           <label htmlFor="content">내용</label>

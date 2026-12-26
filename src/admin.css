@@ -1,0 +1,37 @@
+/* 관리자 쪽(글쓰기 · 팝업 · 실적)이 새 틀에서 함께 쓰는 값. 짜임은 원래대로 둔다. */
+.about-edit-form,
+.popup-form {
+  max-width: 960px;
+  text-align: left;
+}
+.about-edit-form input[type='text'] {
+  box-sizing: border-box;
+}
+.about-edit-form input[type='date'] {
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--dh-ink);
+  background: var(--dh-white);
+  border: 1px solid var(--dh-ink);
+}
+.page-container > .edit-title,
+.popup-manage-header h1,
+.popup-edit-header h1 {
+  padding-top: 28px;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--dh-ink);
+}
+.page-container > .edit-title,
+.popup-manage-header,
+.popup-edit-header {
+  border-top: var(--dh-edge);
+}
+.popup-manage-container,
+.popup-edit-container {
+  text-align: left;
+  word-break: keep-all;
+}

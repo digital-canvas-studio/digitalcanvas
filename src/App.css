@@ -84,24 +84,34 @@
 }
 
 .page-container {
-  max-width: 1200px;
-  margin: 2rem auto;
-  padding: 0 2rem;
+  max-width: var(--dh-max);
+  margin: 0 auto;
+  padding: 0 var(--dh-pad) 120px;
+  box-sizing: border-box;
+  font-size: var(--dh-fs-body);
+  line-height: 1.6;
+  color: var(--dh-ink);
+  word-break: keep-all;
 }
 
 .page-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid #e9ecef;
+  align-items: flex-end;
+  gap: 16px 24px;
+  border-top: var(--dh-edge);
+  padding: 28px 0 32px;
 }
 
-.page-header h1 {
+.page-header h1,
+.page-container .page-header h1 {
   margin: 0;
-  font-size: 2.2rem;
-  color: #000000 !important;
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--dh-ink);
 }
 
 h1 {
@@ -115,22 +125,37 @@ h1 {
 }
 
 .btn {
-  display: inline-block;
-  padding: 0.6rem 1.2rem;
-  background-color: #343a40;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  box-sizing: border-box;
+  border: 1px solid var(--dh-red);
+  border-radius: 0;
+  background-color: var(--dh-red);
+  color: var(--dh-white);
+  font: inherit;
+  font-weight: 700;
   text-align: center;
   text-decoration: none;
-  transition: background-color 0.2s;
+  cursor: pointer;
 }
 
 .btn:hover {
-  background-color: #495057;
-  color: white;
+  background-color: var(--dh-ink);
+  border-color: var(--dh-ink);
+  color: var(--dh-white);
+}
+/* 두 번째 단추: 흰 바탕에 먹줄 */
+.btn.btn-secondary {
+  background-color: var(--dh-white);
+  border-color: var(--dh-ink);
+  color: var(--dh-ink);
+}
+.btn.btn-secondary:hover {
+  background-color: var(--dh-ink);
+  color: var(--dh-white);
 }
 
 .page-container h1 {

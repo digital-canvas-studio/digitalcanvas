@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
+import './pages/pages.css';
 import './Login.css';
 import AuthContext from './context/AuthContext';
 import api from './api'; // api 모듈 임포트
@@ -43,10 +44,12 @@ function Login() {
   };
 
   return (
-    <div className="login-container">
-      <form onSubmit={handleSubmit} className="login-form">
+    <div className="page-container pages-root login-container">
+      <div className="page-header">
         <h1>로그인</h1>
-        {error && <p className="error-message">{error}</p>}
+      </div>
+      <form onSubmit={handleSubmit} className="login-form">
+        {error && <p className="error-message" role="alert">{error}</p>}
         <div className="form-group">
           <label htmlFor="username">아이디 또는 이메일</label>
           <input
@@ -71,7 +74,7 @@ function Login() {
             disabled={isLoading}
           />
         </div>
-        <button type="submit" className="login-button" disabled={isLoading}>
+        <button type="submit" className="btn login-button" disabled={isLoading}>
           {isLoading ? '로그인 중...' : '로그인'}
         </button>
       </form>

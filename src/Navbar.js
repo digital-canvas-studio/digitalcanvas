@@ -1,7 +1,21 @@
 import React, { useState, useContext } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import './Navbar.css';
 import AuthContext from './context/AuthContext';
+
+const MENU = [
+  { to: '/', label: '홈', end: true },
+  { to: '/space', label: '공간소개' },
+  { to: '/program', label: '프로그램' },
+  { to: '/notice', label: '공지사항' },
+  { to: '/reservation', label: '예약/신청' },
+  { to: '/location', label: '오시는 길' },
+];
+// 관리자로 들어왔을 때만 나오는 칸
+const ADMIN_MENU = [
+  { to: '/popup/manage', label: '팝업관리' },
+  { to: '/statistics', label: '실적' },
+];
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -18,48 +32,44 @@ function Navbar() {
   const handleLogout = () => {
     logout();
     closeMenu();
-  }
+  };
+
+  const items = token ? [...MENU, ...ADMIN_MENU] : MENU;
 
   return (
-    <nav className="navbar">
-      <div className="navbar-title">
-        <Link to="/" onClick={closeMenu}>
-          <img src="/images/logo4.png" alt="logo" className="navbar-logo" />
-          디지털도화서
+    <nav className="dh-nav" aria-label="주 메뉴">
+      <div className="dh-nav-in">
+        <Link to="/" onClick={closeMenu} className="dh-nav-brand">
+          <img src="/images/logo4.png" alt="" className="dh-nav-logo" width="36" height="36" />
+          <span>디지털도화서</span>
         </Link>
-      </div>
 
-      <button className="navbar-toggle" onClick={handleMenuToggle}>
-        <span className="bar"></span>
-        <span className="bar"></span>
-        <span className="bar"></span>
-      </button>
+        <button
+          type="button"
+          className="dh-nav-toggle"
+          onClick={handleMenuToggle}
+          aria-expanded={isMenuOpen}
+          aria-controls="dh-nav-menu"
+        >
+          {isMenuOpen ? '닫기' : '메뉴'}
+        </button>
 
-      <ul className={isMenuOpen ? "navbar-menu active" : "navbar-menu"}>
-        <li><Link to="/" onClick={closeMenu}>홈</Link></li>
-        <li><Link to="/space" onClick={closeMenu}>공간소개</Link></li>
-        <li><Link to="/notice" onClick={closeMenu}>공지사항</Link></li>
-        <li><Link to="/program" onClick={closeMenu}>프로그램</Link></li>
-        <li><Link to="/reservation" onClick={closeMenu}>예약/신청</Link></li>
-        <li><Link to="/location" onClick={closeMenu}>위치</Link></li>
-        {token && <li><Link to="/popup/manage" onClick={closeMenu}>팝업관리</Link></li>}
-        {token && <li><Link to="/statistics" onClick={closeMenu}>실적</Link></li>}
-        {isMenuOpen && (
-          <li className="navbar-login-mobile">
+        <ul id="dh-nav-menu" className={isMenuOpen ? 'dh-nav-menu is-open' : 'dh-nav-menu'}>
+          {items.map((m) => (
+            <li key={m.to}>
+              <NavLink to={m.to} end={m.end} onClick={closeMenu}>
+                {m.label}
+              </NavLink>
+            </li>
+          ))}
+          <li className="dh-nav-login">
             {token ? (
-              <button onClick={handleLogout} className="navbar-login-btn">로그아웃</button>
+              <button type="button" onClick={handleLogout}>로그아웃</button>
             ) : (
-              <Link to="/login" onClick={closeMenu} className="navbar-login-btn">로그인</Link>
+              <Link to="/login" onClick={closeMenu}>로그인</Link>
             )}
           </li>
-        )}
-      </ul>
-      <div className="navbar-login-desktop">
-        {token ? (
-          <button onClick={handleLogout} className="navbar-login-btn">로그아웃</button>
-        ) : (
-          <Link to="/login" className="navbar-login-btn">로그인</Link>
-        )}
+        </ul>
       </div>
     </nav>
   );

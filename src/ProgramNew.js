@@ -25,6 +25,7 @@ function ProgramNew() {
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [thumbnailUrl, setThumbnailUrl] = useState('');
+  const [startDate, setStartDate] = useState('');
   const [isImageUrlInputVisible, setIsImageUrlInputVisible] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
 
@@ -52,7 +53,7 @@ function ProgramNew() {
       return;
     }
 
-    const programData = { title, content, thumbnailUrl };
+    const programData = { title, content, thumbnailUrl, startDate };
 
     try {
       await api.post('/api/programs', programData);
@@ -86,6 +87,10 @@ function ProgramNew() {
             <input type="text" id="thumbnailUrl" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} required style={{ flex: 1, minWidth: 0 }} />
             <ImageUploadButton onUploaded={setThumbnailUrl} />
           </div>
+        </div>
+        <div className="form-group">
+          <label htmlFor="startDate">진행 날짜 (지난 프로그램을 나중에 올릴 때만. 비우면 올린 날 순서로 놓입니다)</label>
+          <input type="date" id="startDate" name="startDate" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         </div>
         <div className="form-group">
           <label htmlFor="content">내용</label>

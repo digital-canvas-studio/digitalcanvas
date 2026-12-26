@@ -1,737 +1,887 @@
-/* Add your styles for Reservation component here */
+/* 예약 쪽. 값은 theme.css 를 물려받는다(흰 바탕 · 먹 · 붉은 줄).
+   다른 쪽과 이름이 겹치지 않게 모두 .reservation-container 아래로 좁혀 쓴다. */
 
-/* Modern styles for Reservation component */
-
-.reservation-page {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 40px;
-    background-color: #f0f0f0;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    text-align: center;
+.reservation-container {
+  --rsv-mid: #6b6867; /* 옅은 먹(장비). 흰 글자와 대비 5:1 */
+  --rsv-hair: rgba(27, 25, 24, 0.14); /* 시간 줄 */
+  --rsv-rest: rgba(27, 25, 24, 0.05); /* 쉬는 날 · 운영 시간 밖 */
 }
 
-.reservation-page h1 {
-    font-size: 2.5em;
-    margin-bottom: 20px;
-    color: #333;
-}
-
-.reservation-page button {
-    padding: 8px 16px;
-    font-size: 1em;
-    color: #fff;
-    background-color: #000;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-.reservation-page button:hover {
-    background-color: #333;
-}
-
-
-.reservation-container .fc { /* FullCalendar의 기본 클래스(.fc)를 타겟 */
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1rem;
-  background-color: #fff;
-}
-
-.reservation-container .fc-header-toolbar {
-  margin-bottom: 1.5rem !important; /* 툴바와 캘린더 사이 간격 */
-}
-
-.reservation-container .fc-button {
-  background-color: #2c3e50 !important;
-  border-color: #2c3e50 !important;
-  color: white !important;
-  text-transform: none !important;
-  font-size: 0.9rem !important;
-  padding: 0.5em 1em !important;
-  opacity: 0.9;
-}
-
-.reservation-container .fc-button:hover {
-  opacity: 1;
-}
-
-.reservation-container .fc-button-primary:disabled {
-  background-color: #95a5a6 !important;
-  border-color: #95a5a6 !important;
-}
-
-.reservation-container .fc-today-button {
-  background-color: #1abc9c !important;
-  border-color: #1abc9c !important;
-}
-
-.reservation-container .fc-daygrid-day.fc-day-today {
-  background-color: rgba(26, 188, 156, 0.1) !important;
-}
-
-/* --- 예약 폼 스타일 --- */
-.reservation-form-container {
-  margin-top: 2.5rem;
-  padding: 2rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background-color: #fff;
-}
-
-.reservation-form-container h2 {
-  margin-top: 0;
-  margin-bottom: 1.5rem;
-  font-size: 1.5rem;
-  border-bottom: 2px solid #f0f0f0;
-  padding-bottom: 1rem;
-  color: #000000 !important;
-}
-
-.reservation-form-container label,
-.reservation-form-container .section-label {
-  color: #000000 !important;
-}
-
-.reservation-form .form-row {
+/* ── 맨 위: 제목과 신청 단추 ───────────────────── */
+.reservation-container .rsv-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 8px;
 }
-
-.reservation-form .form-group {
-  flex: 1 1 200px; /* 화면 크기에 따라 유연하게 조절 */
-  display: flex;
-  flex-direction: column;
+.reservation-container .rsv-actions .btn {
+  min-height: 64px;
 }
-
-.reservation-form label {
-  margin-bottom: 0.5rem;
+.reservation-container .rsv-apply {
+  gap: 28px;
+  padding: 0 28px;
+  font-size: clamp(18px, 1.7vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.reservation-container .rsv-apply::after {
+  content: '\2192';
   font-weight: 600;
 }
+.reservation-container .btn:focus-visible,
+.reservation-container .fc-button:focus-visible,
+.reservation-container a:focus-visible,
+.reservation-container input:focus-visible,
+.reservation-container select:focus-visible {
+  outline: 3px solid var(--dh-ink);
+  outline-offset: 2px;
+}
 
-.reservation-form input[type="text"],
-.reservation-form input[type="date"],
-.reservation-form input[type="time"],
-.reservation-form select {
-  width: 100%;
-  padding: 0.8rem 1rem;
-  border: 1px solid #dee2e6;
-  border-radius: 6px;
-  font-size: 1rem;
+/* ── 갈래 안내 한 줄 ───────────────────────────── */
+.reservation-container .rsv-keyline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  min-height: 44px;
+  border-top: var(--dh-line);
+  padding: 10px 0;
+}
+.reservation-container .rsv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--dh-fs-small);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.reservation-container .rsv-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.reservation-container .rsv-phonehint {
+  margin: 0;
+  font-size: var(--dh-fs-small);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--dh-ink-2);
+  text-align: left;
+  word-break: keep-all;
+}
+.reservation-container .rsv-phonehint span {
+  display: inline-block;
+}
+.reservation-container .rsv-loading {
+  margin: 0;
+  font-size: var(--dh-fs-small);
+  font-weight: 600;
+  color: var(--dh-ink-2);
+}
+
+/* 갈래 표시(작은 네모) */
+.reservation-container .rsv-mark {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
   box-sizing: border-box;
 }
-
-.reservation-form .submit-btn {
-  background-color: #000000;
-  color: white;
-  padding: 0.8rem 2rem;
-  font-size: 1.1rem;
-  width: auto;
-  align-self: flex-end;
-  margin-top: 30px;
+.reservation-container .rsv-mark.rsv-cat-maker {
+  background: var(--dh-red);
+}
+.reservation-container .rsv-mark.rsv-cat-space {
+  background: var(--dh-ink);
+}
+.reservation-container .rsv-mark.rsv-cat-equipment {
+  background: var(--rsv-mid);
+}
+.reservation-container .rsv-mark.rsv-cat-off,
+.reservation-container .fc-timegrid-event.rsv-cat-off {
+  background-color: #e9e8e8;
+  background-image: repeating-linear-gradient(135deg, rgba(27, 25, 24, 0.28) 0 1px, transparent 1px 7px);
+}
+.reservation-container .rsv-mark.rsv-cat-off {
+  border: 1px solid rgba(27, 25, 24, 0.45);
 }
 
-.reservation-form .submit-btn:hover {
-  background-color: #333;
+/* ── 달력 틀 ───────────────────────────────────── */
+.reservation-container .fc {
+  --fc-border-color: var(--dh-red);
+  --fc-today-bg-color: transparent;
+  --fc-non-business-color: var(--rsv-rest);
+  --fc-now-indicator-color: var(--dh-ink);
+  --fc-page-bg-color: var(--dh-white);
+  --fc-neutral-bg-color: var(--dh-white);
+  font-family: var(--dh-font);
+  color: var(--dh-ink);
 }
 
-/* --- 체크리스트 스타일 --- */
-.checklist-group {
-  flex-basis: 48% !important; /* 화면 너비에 따라 유연하게 조절 */
-  min-width: 250px;
+/* 달력 위 단추 줄: 날짜 제목 · 앞뒤 · 오늘 ……… 보기 고르기 */
+.reservation-container .fc .fc-header-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 0;
+  padding: 10px 0 18px;
 }
-
-.checklist-box {
-  border: 1px solid #dee2e6;
-  border-radius: 6px;
-  padding: 1rem;
-  max-height: 150px; /* 최대 높이 지정 */
-  overflow-y: auto; /* 내용이 많아지면 스크롤 생성 */
-  background-color: #f8f9fa;
-}
-
-.checkbox-item {
+.reservation-container .fc .fc-toolbar-chunk {
   display: flex;
   align-items: center;
-  margin-bottom: 0.75rem;
+  gap: 8px;
+}
+.reservation-container .fc .fc-toolbar-chunk:nth-child(2) {
+  order: -1;
+}
+.reservation-container .fc .fc-toolbar-chunk:nth-child(3) {
+  margin-left: auto;
+}
+.reservation-container .fc .fc-toolbar-title {
+  margin: 0;
+  font-size: var(--dh-fs-mid);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.reservation-container .fc .fc-button {
+  min-width: 48px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--dh-ink);
+  border-radius: 0;
+  background: var(--dh-white);
+  color: var(--dh-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: none;
+  box-shadow: none;
+  opacity: 1;
+}
+.reservation-container .fc .fc-button-group {
+  gap: 0;
+}
+.reservation-container .fc .fc-button-group > .fc-button:not(:first-child) {
+  margin-left: -1px;
+}
+.reservation-container .fc .fc-button:hover,
+.reservation-container .fc .fc-button-primary:not(:disabled).fc-button-active,
+.reservation-container .fc .fc-button-primary:not(:disabled):active {
+  border-color: var(--dh-ink);
+  background: var(--dh-ink);
+  color: var(--dh-white);
+  box-shadow: none;
+}
+.reservation-container .fc .fc-button:focus,
+.reservation-container .fc .fc-button-primary:not(:disabled).fc-button-active:focus {
+  box-shadow: none;
+}
+.reservation-container .fc .fc-button:disabled {
+  border-color: rgba(27, 25, 24, 0.3);
+  background: var(--dh-white);
+  color: rgba(27, 25, 24, 0.45);
+  cursor: default;
+}
+.reservation-container .fc .fc-button .fc-icon {
+  font-size: 1.3em;
+  vertical-align: middle;
 }
 
-.checkbox-item:last-child {
-  margin-bottom: 0;
+/* 표: 바깥은 굵은 붉은 줄, 칸 사이는 가는 붉은 줄, 시간 줄은 옅은 먹 */
+.reservation-container .fc .fc-view-harness {
+  border: var(--dh-edge);
+  background: var(--dh-white);
 }
-
-.checkbox-item input[type="checkbox"] {
-  width: auto;
-  margin-right: 0.75rem;
-  cursor: pointer;
+.reservation-container .fc .fc-scrollgrid {
+  border: 0;
 }
-
-.reservation-form-container .checkbox-item label {
-  color: #ffffff !important;
-  margin-bottom: 0;
-  font-weight: 500;
-  cursor: pointer;
+.reservation-container .fc .fc-scrollgrid-section > * {
+  border-right-width: 0;
 }
-
-.reservation-form-container .checkbox-group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 200px;
-  overflow-y: auto;
-  padding: 15px;
-  background-color: #000000;
-  border-radius: 6px;
-  border: 1px solid #444;
+.reservation-container .fc .fc-scrollgrid-section-body > * {
+  border-bottom-width: 0;
 }
-
-.reservation-form-container .checkbox-group::-webkit-scrollbar {
-  width: 6px;
+.reservation-container .fc th:last-child,
+.reservation-container .fc td:last-child {
+  border-right-width: 0;
 }
-
-.reservation-form-container .checkbox-group::-webkit-scrollbar-track {
-  background: #333;
-  border-radius: 3px;
+.reservation-container .fc .fc-timegrid-slot {
+  height: 32px;
+  border-color: var(--rsv-hair);
 }
-
-.reservation-form-container .checkbox-group::-webkit-scrollbar-thumb {
-  background: #666;
-  border-radius: 3px;
+.reservation-container .fc .fc-timegrid-slot-minor {
+  border-top-style: none;
 }
-
-.reservation-form-container .checkbox-group::-webkit-scrollbar-thumb:hover {
-  background: #888;
+.reservation-container .fc .fc-timegrid-slot-label {
+  vertical-align: top;
+  border-right-color: var(--dh-red);
 }
-
-
-.form-section {
-  margin-bottom: 20px;
-}
-
-.form-row {
-  display: flex;
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-/* --- 커스텀 이벤트 렌더링 스타일 --- */
-/* 월별 보기 */
-.fc-daygrid-event {
-  background: transparent !important;
-  border: none !important;
-  cursor: pointer;
-  padding: 2px !important;
-}
-
-.fc-event-month-view {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  overflow: hidden;
-}
-
-.fc-event-dot {
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-right: 5px;
-}
-
-.fc-event-title-month {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  color: #373c42;
-  font-weight: 500;
-}
-
-/* 주/일별 보기 */
-.fc-timegrid-event {
-  cursor: pointer;
-}
-
-.fc-event-timegrid-view {
-  padding: 2px 4px;
-  color: white;
-}
-
-.fc-event-timegrid-view .fc-event-time {
-  font-weight: bold;
-}
-
-.fc-event-timegrid-view .fc-event-title {
-  display: inline;
-  margin-left: 5px;
-}
-
-/* --- 반응형 스타일 --- */
-@media (max-width: 1024px) {
-  .reservation-form .form-row {
-    gap: 1rem;
-  }
-}
-
-@media (max-width: 768px) {
-  .page-container {
-    padding: 1.5rem;
-  }
-
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .reservation-form .form-row {
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .reservation-form .form-group {
-    flex: 1 1 100%;
-  }
-
-  .reservation-form .submit-btn {
-    align-self: stretch; /* 버튼을 꽉 채움 */
-    text-align: center;
-  }
-
-  .fc-header-toolbar {
-    flex-direction: column;
-    gap: 1rem !important;
-  }
-
-  .fc-header-toolbar .fc-toolbar-chunk {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .fc .fc-timeGridWeek-button {
-    display: none; /* 모바일에서는 주 버튼 숨김 */
-  }
-  .fc .fc-timeGridFourDay-button {
-    display: inline-block; /* 모바일에서는 4일 버튼 표시 */
-  }
-}
-
-@media (max-width: 480px) {
-  .page-container {
-    padding: 1rem;
-  }
-
-  .reservation-form-container {
-    padding: 1.5rem;
-  }
-
-  .fc .fc-toolbar-title {
-    font-size: 1.2em !important;
-  }
-
-  .fc .fc-button {
-    padding: 0.4em 0.8em !important;
-    font-size: 0.85rem !important;
-  }
-}
-
-/* --- 뷰 버튼 반응형 처리 --- */
-.fc .fc-timeGridFourDay-button {
-  display: none; /* 데스크톱에서는 4일 버튼 숨김 */
-}
-
-@media (max-width: 768px) {
-  .fc .fc-timeGridWeek-button {
-    display: none; /* 모바일에서는 주 버튼 숨김 */
-  }
-  .fc .fc-timeGridFourDay-button {
-    display: inline-block; /* 모바일에서는 4일 버튼 표시 */
-  }
-}
-
-.fc .fc-button:disabled {
-  opacity: 0.5;
-}
-
-/* Modal Styles */
-.modal-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.6);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1050;
-}
-
-.modal-content {
-  background-color: white;
-  padding: 30px;
-  border-radius: 10px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  width: 90%;
-  max-width: 500px;
-  text-align: left;
-  animation: modal-fade-in 0.3s ease-out;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-@keyframes modal-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.modal-content h3 {
-  font-family: 'IBM Plex Sans KR', sans-serif;
+.reservation-container .fc .fc-timegrid-slot-label-cushion {
+  padding: 5px 10px 0;
+  font-size: var(--dh-fs-small);
   font-weight: 600;
-  margin-top: 0;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 15px;
-  margin-bottom: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.reservation-container .fc .fc-timegrid-axis {
+  border-right-color: var(--dh-red);
 }
 
-.modal-content p {
-  margin: 10px 0;
-  font-size: 16px;
-  line-height: 1.6;
+/* 날짜 머리 */
+.reservation-container .fc .fc-col-header-cell {
+  text-align: left;
+  font-weight: 600;
 }
-
-.modal-content p strong {
-  font-weight: 500;
-  margin-right: 8px;
-  color: #555;
-}
-
-.modal-content button {
-  align-self: flex-end;
-  margin-top: 20px;
-  padding: 10px 20px;
-  background-color: #000;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 500;
-  transition: background-color 0.2s;
-  margin-bottom: 0;
-}
-
-.modal-content button:hover {
-  background-color: #333;
-}
-
-.modal-buttons {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-
-.btn-close-modal {
-  padding: 10px 20px;
-  background-color: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 500;
-  transition: background-color 0.2s;
-}
-
-.btn-close-modal:hover {
-  background-color: #5a6268;
-}
-
-.btn-delete-modal {
-  padding: 10px 20px;
-  background-color: #dc3545;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 500;
-  transition: background-color 0.2s;
-}
-
-.btn-delete-modal:hover {
-  background-color: #c82333;
-}
-
-.header-buttons {
-  display: flex;
-  gap: 10px;
-}
-
-.btn-secondary {
-  background-color: #6c757d !important;
-}
-
-.btn-secondary:hover {
-  background-color: #5a6268 !important;
-}
-
-/* 로딩 중 메시지 */
-.loading-message {
-  background-color: #e3f2fd;
-  border: 1px solid #2196f3;
-  border-left: 4px solid #2196f3;
-  color: #1565c0;
-  padding: 20px;
-  margin-bottom: 20px;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.6;
+.reservation-container .fc .fc-col-header-cell-cushion {
   display: flex;
   align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  color: var(--dh-ink);
+  text-decoration: none;
+}
+.reservation-container .fc a.fc-col-header-cell-cushion:hover .rsv-dayhead-dow,
+.reservation-container .fc a.fc-daygrid-day-number:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reservation-container .rsv-dayhead-num {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 12px;
-  animation: fadeIn 0.3s ease-in;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.reservation-container .rsv-dayhead-dow {
+  font-size: 16px;
+  font-weight: 600;
+}
+.reservation-container .fc .fc-day-today .rsv-dayhead-num,
+.reservation-container .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  background: var(--dh-red);
+  color: var(--dh-white);
+}
+.reservation-container .fc .fc-day-sat .rsv-dayhead-dow,
+.reservation-container .fc .fc-day-sun .rsv-dayhead-dow,
+.reservation-container .fc .rsv-holiday .rsv-dayhead-dow {
+  color: var(--dh-ink-2);
+}
+/* 쉬는 날(공휴일)은 주말과 같은 옅은 면 */
+.reservation-container .fc .fc-timegrid-col.rsv-holiday,
+.reservation-container .fc .fc-daygrid-day.rsv-holiday {
+  background: var(--rsv-rest);
 }
 
-.loading-spinner {
-  width: 20px;
-  height: 20px;
-  border: 3px solid #bbdefb;
-  border-top: 3px solid #2196f3;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
+.reservation-container .fc .fc-timegrid-col.rsv-holiday .fc-non-business {
+  background: transparent;
 }
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
+/* 주 보기(넓은 화면): 쉬는 주말 칸을 좁혀 평일 칸에 겹친 예약의 이름이 들어갈 폭을 준다 */
+@media (min-width: 769px) {
+  .reservation-container .fc .fc-timeGridWeek-view th.fc-day-sat,
+  .reservation-container .fc .fc-timeGridWeek-view th.fc-day-sun,
+  .reservation-container .fc .fc-timeGridWeek-view td.fc-day-sat,
+  .reservation-container .fc .fc-timeGridWeek-view td.fc-day-sun {
+    width: 8%;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
-/* 최근 예약 리스트 스타일 */
-.recent-reservations-container {
-  margin: 30px 0;
-  padding: 20px;
-  background-color: #1a1a1a;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+/* 지금 시각 줄(첫 화면 빈 시간 판과 같은 먹줄) */
+.reservation-container .fc .fc-timegrid-now-indicator-line {
+  border-width: 2px 0 0;
+}
+.reservation-container .fc .fc-timegrid-now-indicator-arrow {
+  display: none;
 }
 
-.recent-reservations-container h2 {
-  color: #ffffff;
-  font-size: 1.5rem;
-  margin-bottom: 20px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #333;
+/* ── 예약 칸(주 · 4일 · 하루 보기) ─────────────── */
+.reservation-container .fc .fc-timegrid-col-events {
+  margin: 0;
 }
-
-.recent-reservations-list {
+.reservation-container .fc .fc-timegrid-event {
+  container-type: inline-size;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  /* 겹친 칸 사이를 흰 줄 하나로 가른다 */
+  box-shadow: inset -1px -1px 0 var(--dh-white), inset 1px 0 0 var(--dh-white);
+  cursor: pointer;
+}
+.reservation-container .fc .fc-timegrid-event .fc-event-main {
+  padding: 0;
+  color: var(--dh-white);
+}
+.reservation-container .fc .fc-timegrid-event.rsv-cat-maker {
+  background-color: var(--dh-red);
+}
+.reservation-container .fc .fc-timegrid-event.rsv-cat-space {
+  background-color: var(--dh-ink);
+}
+.reservation-container .fc .fc-timegrid-event.rsv-cat-equipment {
+  background-color: var(--rsv-mid);
+}
+.reservation-container .fc .fc-timegrid-event.rsv-cat-off .fc-event-main {
+  color: var(--dh-ink);
+}
+.reservation-container .fc .fc-timegrid-event:hover,
+.reservation-container .fc .fc-timegrid-event:focus-visible {
+  outline: 3px solid var(--dh-ink);
+  outline-offset: -3px;
+}
+.reservation-container .fc .fc-timegrid-event.rsv-cat-space:hover,
+.reservation-container .fc .fc-timegrid-event.rsv-cat-space:focus-visible {
+  outline-color: var(--dh-red);
+}
+.reservation-container .rsv-ev {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 1px;
+  height: 100%;
+  padding: 5px 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-size: var(--dh-fs-small);
+  line-height: 1.3;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.reservation-container .rsv-ev-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.reservation-container .rsv-ev-state {
+  margin-right: 6px;
+}
+.reservation-container .rsv-ev-short {
+  display: none;
+}
+.reservation-container .rsv-ev-meta {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.reservation-container .rsv-ev-phone {
+  flex: none;
+  font-weight: 700;
+}
+.reservation-container .rsv-ev-time + .rsv-ev-phone {
+  margin-left: 0.35em;
+}
+/* 30분짜리 낮은 칸은 이름과 뒷 네 자리만 한 줄로 */
+.reservation-container .fc .fc-timegrid-event-short .rsv-ev {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+}
+.reservation-container .fc .fc-timegrid-event-short .rsv-ev-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.reservation-container .fc .fc-timegrid-event-short .rsv-ev-time,
+.reservation-container .fc .fc-timegrid-event-short .rsv-ev-mask {
+  display: none;
+}
+.reservation-container .fc .fc-timegrid-event-short .rsv-ev-phone {
+  margin-left: 0;
+}
+.reservation-container .fc .fc-timegrid-event-short .rsv-ev {
+  padding-top: 3px;
+  padding-bottom: 0;
+}
+/* 칸이 좁으면 뒷 네 자리를 시간 위에 한 줄로 세운다 */
+@container (max-width: 199px) {
+  .reservation-container .rsv-ev-meta {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+  .reservation-container .rsv-ev-time + .rsv-ev-phone {
+    margin-left: 0;
+  }
+}
+/* 칸이 좁으면 짧은 이름으로, 더 좁으면 이름만 남긴다 */
+@container (max-width: 119px) {
+  .reservation-container .rsv-ev {
+    padding: 5px 5px;
+  }
+  .reservation-container .rsv-ev-full {
+    display: none;
+  }
+  .reservation-container .rsv-ev-short {
+    display: inline;
+  }
+}
+@container (max-width: 87px) {
+  .reservation-container .rsv-ev-time,
+  .reservation-container .rsv-ev-mask {
+    display: none;
+  }
+}
+@container (max-width: 47px) {
+  .reservation-container .rsv-ev {
+    padding: 5px 3px;
+  }
+  .reservation-container .rsv-ev-name {
+    font-size: 14px;
+    letter-spacing: -0.03em;
+  }
+  .reservation-container .rsv-ev-phone {
+    font-size: 13px;
+    letter-spacing: -0.05em;
+  }
+}
+/* 아주 좁은 칸(휴대폰에서 여러 예약이 겹칠 때)은 뒷 네 자리만 세로로 */
+@container (max-width: 34px) {
+  .reservation-container .rsv-ev,
+  .reservation-container .fc .fc-timegrid-event-short .rsv-ev {
+    padding: 5px 0;
+    align-items: center;
+  }
+  .reservation-container .rsv-ev-name {
+    display: none;
+  }
+  .reservation-container .rsv-ev-phone {
+    writing-mode: vertical-rl;
+    font-size: 14px;
+    letter-spacing: 0;
+    line-height: 1;
+  }
 }
 
-.recent-reservation-item {
+/* ── 월 보기 ───────────────────────────────────── */
+.reservation-container .fc .fc-daygrid-day-top {
+  flex-direction: row;
+}
+.reservation-container .fc .fc-daygrid-day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  margin: 6px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--dh-ink);
+  text-decoration: none;
+}
+.reservation-container .fc .fc-day-other .fc-daygrid-day-top {
+  opacity: 0.4;
+}
+.reservation-container .fc .fc-daygrid-day-events {
+  min-height: 28px;
+  padding-bottom: 6px;
+}
+.reservation-container .fc .fc-daygrid-event {
+  margin: 0;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.reservation-container .fc .fc-daygrid-event:hover,
+.reservation-container .fc .fc-daygrid-event:focus-visible {
+  background: var(--dh-ink-wash);
+}
+.reservation-container .rsv-month-ev {
   display: flex;
-  gap: 15px;
-  padding: 15px;
-  background-color: #2a2a2a;
-  border-radius: 8px;
-  border-left: 4px solid #4CAF50;
-  transition: all 0.3s ease;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  color: var(--dh-ink);
+}
+.reservation-container .rsv-month-ev .rsv-mark {
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+}
+/* 긴 이름은 자르지 않고 다음 줄로 넘긴다 */
+.reservation-container .rsv-month-ev-text {
+  min-width: 0;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-size: var(--dh-fs-small);
+  font-weight: 500;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.reservation-container .fc .fc-daygrid-day-frame {
+  cursor: pointer;
 }
 
-.recent-reservation-item:hover {
-  background-color: #333;
-  transform: translateX(5px);
-}
-
-.recent-item-number {
+/* ── 예약 내용 창 ──────────────────────────────── */
+.reservation-container .rsv-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 35px;
-  height: 35px;
-  background-color: #4CAF50;
-  color: white;
-  font-weight: bold;
-  border-radius: 50%;
-  font-size: 0.9rem;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(27, 25, 24, 0.6);
+}
+.reservation-container .rsv-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: var(--dh-edge);
+  background: var(--dh-white);
+  color: var(--dh-ink);
+  text-align: left;
+}
+.reservation-container .rsv-modal h3 {
+  margin: 0;
+  padding: 20px 24px 18px;
+  font-size: var(--dh-fs-mid);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.reservation-container .rsv-modal-rows {
+  margin: 0;
+}
+.reservation-container .rsv-modal-rows > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  border-top: var(--dh-line);
+  padding: 13px 24px;
+}
+.reservation-container .rsv-modal-rows dt {
+  font-weight: 700;
+}
+.reservation-container .rsv-modal-rows dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.reservation-container .rsv-modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: var(--dh-line);
+  padding: 16px 24px;
+}
+.reservation-container .rsv-modal-buttons .btn {
+  min-width: 96px;
 }
 
-.recent-item-content {
-  flex: 1;
+/* ── 관리자: 최근 예약 10건 ────────────────────── */
+.reservation-container .recent-reservations-container,
+.reservation-container .reservation-form-container {
+  text-align: left;
+  margin-top: 72px;
+  border-top: var(--dh-edge);
+}
+.reservation-container .recent-reservations-container h2,
+.reservation-container .reservation-form-container h2 {
+  margin: 0;
+  padding: 22px 0 20px;
+  font-size: var(--dh-fs-mid);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--dh-ink);
+}
+.reservation-container .recent-reservation-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  border-top: var(--dh-line);
+  padding: 16px 0;
+}
+.reservation-container .recent-item-number {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.reservation-container .recent-item-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 6px 24px;
+  align-items: start;
+}
+.reservation-container .recent-item-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.reservation-container .recent-item-date {
+  font-weight: 700;
+}
+.reservation-container .recent-item-created,
+.reservation-container .recent-item-contact {
+  font-size: var(--dh-fs-small);
+  color: var(--dh-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.reservation-container .recent-item-info strong {
+  font-weight: 800;
+}
+.reservation-container .recent-item-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.reservation-container .recent-item-tag {
+  border: 1px solid var(--dh-ink);
+  padding: 2px 10px;
+  font-size: var(--dh-fs-small);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.reservation-container .recent-item-contact {
+  grid-column: 2;
+}
+
+/* ── 관리자: 새 예약 등록 ──────────────────────── */
+.reservation-container .reservation-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 24px;
+  border-top: var(--dh-line);
+  padding-top: 24px;
+}
+.reservation-container .reservation-form .form-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
+  margin: 0;
 }
-
-.recent-item-header {
+.reservation-container .reservation-form .form-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  gap: 24px;
+  margin: 0;
+  grid-column: span 2;
 }
-
-.recent-item-date {
-  color: #aaa;
-  font-size: 0.9rem;
+.reservation-container .reservation-form .section-label {
+  font-weight: 700;
+  color: var(--dh-ink);
 }
-
-.recent-item-created {
-  color: #888;
-  font-size: 0.85rem;
-  font-style: italic;
+.reservation-container .reservation-form .form-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--dh-ink);
+  border-radius: 0;
+  background: var(--dh-white);
+  color: var(--dh-ink);
+  font: inherit;
 }
-
-.recent-item-info {
-  color: #ffffff;
-  font-size: 1rem;
+.reservation-container .rsv-admin-hint {
+  font-size: var(--dh-fs-small);
+  color: var(--dh-ink-2);
 }
-
-.recent-item-info strong {
-  color: #4CAF50;
-  font-size: 1.1rem;
-}
-
-.recent-item-details {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.recent-item-tag {
-  display: inline-block;
-  padding: 4px 10px;
-  background-color: #444;
-  color: #fff;
-  border-radius: 4px;
-  font-size: 0.85rem;
-}
-
-.recent-item-contact {
-  color: #888;
-  font-size: 0.85rem;
-}
-
-@media (max-width: 768px) {
-  .recent-reservations-container {
-    padding: 15px;
-  }
-  
-  .recent-reservation-item {
-    flex-direction: column;
-    gap: 10px;
-  }
-  
-  .recent-item-number {
-    align-self: flex-start;
-  }
-}
-
-/* 색상 범례 스타일 */
-.color-legend {
-  margin: 15px 0;
-  padding: 15px;
-  background-color: #f8f9fa;
-  border-radius: 6px;
-  border: 1px solid #dee2e6;
-}
-
-.color-legend h3 {
-  margin: 0 0 12px 0;
-  color: #333;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.legend-sections {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-}
-
-.legend-section h4 {
-  margin: 0 0 6px 0;
-  color: #555;
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding-bottom: 3px;
-  border-bottom: 1px solid #ddd;
-}
-
-.legend-items {
+.reservation-container .reservation-form .checkbox-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  border: 1px solid var(--dh-ink);
+  padding: 6px 14px;
 }
-
-.legend-item {
+.reservation-container .reservation-form .checkbox-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+}
+.reservation-container .reservation-form .checkbox-item + .checkbox-item {
+  border-top: 1px solid var(--rsv-hair);
+}
+.reservation-container .reservation-form .checkbox-item input[type='checkbox'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--dh-red);
+  cursor: pointer;
+}
+.reservation-container .reservation-form .checkbox-item label {
+  flex: 1;
+  margin: 0;
+  font-weight: 500;
+  color: var(--dh-ink);
+  cursor: pointer;
+}
+.reservation-container .reservation-form .submit-btn {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-width: 200px;
+  min-height: 56px;
 }
 
-.legend-color {
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
-  border: 1px solid #ccc;
-  flex-shrink: 0;
+/* ── 좁은 화면 ─────────────────────────────────── */
+@media (max-width: 1023px) {
+  .reservation-container .recent-item-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reservation-container .recent-item-contact {
+    grid-column: auto;
+  }
+  .reservation-container .reservation-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reservation-container .reservation-form .form-row {
+    grid-column: auto;
+  }
 }
 
-.legend-item span:last-child {
-  font-size: 0.75rem;
-  color: #666;
+/* 태블릿: 좁힌 주말 칸에 날짜와 요일이 다 들어가고, 달력 위 단추가 한 줄에 서게 한다 */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .reservation-container .fc .fc-toolbar-title {
+    font-size: 23px;
+  }
+  .reservation-container .fc .fc-header-toolbar {
+    column-gap: 12px;
+  }
+  .reservation-container .fc .fc-button {
+    min-width: 44px;
+    padding: 0 10px;
+  }
+  .reservation-container .fc .fc-timeGridWeek-view .fc-col-header-cell-cushion {
+    gap: 2px;
+    padding-left: 4px;
+    padding-right: 2px;
+  }
+  .reservation-container .fc .fc-timeGridWeek-view th.fc-day-sat,
+  .reservation-container .fc .fc-timeGridWeek-view th.fc-day-sun,
+  .reservation-container .fc .fc-timeGridWeek-view td.fc-day-sat,
+  .reservation-container .fc .fc-timeGridWeek-view td.fc-day-sun {
+    width: 9%;
+  }
 }
 
 @media (max-width: 768px) {
-  .legend-sections {
-    grid-template-columns: 1fr;
+  .reservation-container .rsv-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .reservation-container .rsv-actions .btn {
+    flex: 1 1 auto;
+    min-height: 52px;
+  }
+  .reservation-container .rsv-apply {
+    flex-basis: 100%;
+    justify-content: space-between;
+    min-height: 64px;
+    padding: 0 20px;
+    font-size: 20px;
+  }
+  .reservation-container .rsv-legend {
+    gap: 6px 14px;
+  }
+  .reservation-container .rsv-legend li {
+    gap: 6px;
+  }
+
+  /* 달력 위: 날짜 제목 한 줄, 그 아래 단추 한 줄 */
+  .reservation-container .fc .fc-header-toolbar {
+    gap: 10px 8px;
+    padding: 14px 0;
+  }
+  .reservation-container .fc .fc-toolbar-chunk:nth-child(2) {
+    flex: 0 0 100%;
+  }
+  .reservation-container .fc .fc-toolbar-title {
+    font-size: 24px;
+  }
+  .reservation-container .fc .fc-toolbar-chunk {
+    gap: 6px;
+  }
+  .reservation-container .fc .fc-button {
+    padding: 0 12px;
+  }
+
+  .reservation-container .fc .fc-timegrid-slot {
+    height: 40px;
+  }
+  .reservation-container .fc .fc-timegrid-slot-label-cushion {
+    padding: 5px 8px 0;
+  }
+  .reservation-container .fc .fc-col-header-cell-cushion {
+    gap: 4px;
+    padding: 0 6px;
+  }
+
+  /* 월 보기: 칸이 좁아 글자는 빼고 갈래 표시만 놓는다. 날짜를 누르면 하루 보기로 간다. */
+  .reservation-container .fc .fc-daygrid-day-number {
+    margin: 4px;
+  }
+  .reservation-container .fc .fc-daygrid-day-events {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-height: 34px;
+    padding: 0 5px 6px;
+  }
+  .reservation-container .fc .fc-daygrid-event-harness {
+    margin: 0 !important;
+  }
+  .reservation-container .fc .fc-daygrid-event {
+    padding: 0;
+    pointer-events: none; /* 좁은 칸에서는 표시를 누르는 대신 날짜 칸을 눌러 하루 보기로 간다 */
+  }
+  .reservation-container .rsv-month-ev .rsv-mark {
+    margin-top: 0;
+  }
+  .reservation-container .rsv-month-ev-text {
+    display: none;
+  }
+
+  .reservation-container .rsv-modal h3 {
+    padding: 18px 16px 16px;
+  }
+  .reservation-container .rsv-modal-rows > div {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .reservation-container .rsv-modal-buttons {
+    padding: 14px 16px;
+  }
+  .reservation-container .rsv-modal-buttons .btn {
+    flex: 1;
+  }
+  .reservation-container .recent-reservation-item {
+    grid-template-columns: 32px minmax(0, 1fr);
     gap: 10px;
   }
-  
-  .color-legend {
-    padding: 12px;
+  .reservation-container .reservation-form .form-row {
+    flex-direction: column;
+    gap: 20px;
   }
-  
-  .color-legend h3 {
-    font-size: 0.9rem;
-    margin-bottom: 10px;
+  .reservation-container .reservation-form .submit-btn {
+    justify-self: stretch;
   }
-  
-  .legend-section h4 {
-    font-size: 0.8rem;
-  }
-  
-  .legend-item span:last-child {
-    font-size: 0.7rem;
-  }
-} 
+}

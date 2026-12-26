@@ -3,41 +3,7 @@ import './SpaceReservationForm.css';
 import AuthContext from './context/AuthContext';
 import api from './api';
 
-// 이 날짜부터 3D프린터·레이저각인기 금요일 예약을 일반 사용자에게 연다. 주말은 계속 관리자 전용.
-// 주의: 백엔드(server.js MAKER_FRIDAY_OPEN_FROM)와 항상 동일하게 유지할 것.
-const MAKER_FRIDAY_OPEN_FROM = '2027-01-01';
-
-// 관공서 공휴일(대체공휴일 포함). 이 중 평일(월~금)인 날은 관리자 외 예약을 막는다.
-// 출처: 우주항공청 2027년 월력요항(2026-06-29 발표). 매년 6월쯤 다음 해 월력요항이 나오면 추가하고,
-// 임시공휴일(선거일 등)이 지정되면 바로 추가한다.
-// 주의: 백엔드(server.js KR_HOLIDAYS)와 항상 동일하게 유지할 것.
-const KR_HOLIDAYS = new Set([
-  '2026-12-25', // 금 기독탄신일
-  '2027-01-01', // 금 신정
-  '2027-02-06', // 토 설날 연휴
-  '2027-02-07', // 일 설날
-  '2027-02-08', // 월 설날 연휴
-  '2027-02-09', // 화 대체공휴일(설날)
-  '2027-03-01', // 월 3·1절
-  '2027-05-01', // 토 노동절
-  '2027-05-03', // 월 대체공휴일(노동절)
-  '2027-05-05', // 수 어린이날
-  '2027-05-13', // 목 부처님오신날
-  '2027-06-06', // 일 현충일(대체공휴일 없음)
-  '2027-07-17', // 토 제헌절
-  '2027-07-19', // 월 대체공휴일(제헌절)
-  '2027-08-15', // 일 광복절
-  '2027-08-16', // 월 대체공휴일(광복절)
-  '2027-09-14', // 화 추석 연휴
-  '2027-09-15', // 수 추석
-  '2027-09-16', // 목 추석 연휴
-  '2027-10-03', // 일 개천절
-  '2027-10-04', // 월 대체공휴일(개천절)
-  '2027-10-09', // 토 한글날
-  '2027-10-11', // 월 대체공휴일(한글날)
-  '2027-12-25', // 토 기독탄신일
-  '2027-12-27', // 월 대체공휴일(기독탄신일)
-]);
+import { KR_HOLIDAYS, MAKER_FRIDAY_OPEN_FROM } from './lib/openDay';
 
 function SpaceReservationForm({ onClose, onReservationAdded }) {
   const { user } = useContext(AuthContext);
@@ -691,258 +657,235 @@ function SpaceReservationForm({ onClose, onReservationAdded }) {
     return option ? option.label : '';
   };
 
-  // 색상 풀 정의 (새 항목용) - 명확하게 구분되는 색상들
-  const colorPool = [
-    '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', // 밝고 구분되는 색상들
-    '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
-    '#F8C471', '#82E0AA', '#F1948A', '#85C1E9', '#D7BDE2',
-    '#A9DFBF', '#F9E79F', '#D5A6BD', '#AED6F1', '#A3E4D7',
-    '#FADBD8', '#D5DBDB', '#FCF3CF', '#D6EAF8', '#D1F2EB',
-    '#FAD7A0', '#E8DAEF', '#D5F4E6', '#FEF9E7', '#EBF5FB'
-  ];
-
-  // 항목별 색상 매핑 함수 (기존 항목 + 동적 색상 배정)
-  const getItemColor = (itemName) => {
-    const colorMap = {
-      // 공간 대여 - 파란색 계열
-      '이메리얼룸01': '#45B7D1', // 밝은 파랑
-      '이메리얼룸02': '#3498DB', // 중간 파랑
-      '창작방앗간': '#2ECC71', // 초록
-      '공존': '#F39C12', // 주황
-      '휴관': '#95A5A6', // 회색
-      
-      // 장비 대여 - 초록색 계열
-      '니콘 DSLR 카메라': '#4ECDC4', // 청록
-      '소니 캠코더': '#27AE60', // 진한 초록
-      '360 카메라(교내연구소만 가능)': '#96CEB4', // 연한 청록
-      'LED 조명': '#F7DC6F', // 노랑
-      '줌 사운드 레코더': '#E67E22', // 주황
-      '현장답사용 마이크리시버': '#D35400', // 진한 주황
-      '전자칠판': '#34495E', // 남색
-      '노트북': '#7F8C8D', // 회색
-      
-      // 메이커스페이스 - 구분되는 색상
-      '3D프린터01': '#9B59B6', // 보라
-      '레이저각인기': '#E74C3C', // 빨강
-    };
-    
-    // 기존 항목이면 고정 색상 반환
-    if (colorMap[itemName]) {
-      return colorMap[itemName];
-    }
-    
-    // 새 항목이면 해시 기반으로 일관된 색상 배정
-    let hash = 0;
-    for (let i = 0; i < itemName.length; i++) {
-      hash = itemName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const colorIndex = Math.abs(hash) % colorPool.length;
-    return colorPool[colorIndex];
-  };
-
   return (
     <div className="space-reservation-form-overlay">
-      <div className="space-reservation-form-container">
+      <div className="space-reservation-form-container" role="dialog" aria-modal="true" aria-labelledby="srf-title">
         <div className="form-header">
-          <h2>공간예약신청</h2>
-          <button className="close-btn" onClick={onClose}>×</button>
+          <h2 id="srf-title">공간예약신청</h2>
+          <button type="button" className="close-btn" onClick={onClose} aria-label="닫기">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-reservation-form">
-          {/* 1. 이름 */}
-          <div className="form-section">
-            <label className="section-label">
-              <span className="required">*</span> 1. 이름
-            </label>
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleInputChange}
-              className="form-input"
-              placeholder=""
-              required
-            />
-          </div>
-
-          {/* 2. 학과 및 소속 */}
-          <div className="form-section">
-            <label className="section-label">
-              <span className="required">*</span> 2. 학과 및 소속
-            </label>
-            <input
-              type="text"
-              name="department"
-              value={formData.department}
-              onChange={handleInputChange}
-              className="form-input"
-              placeholder=""
-              required
-            />
-          </div>
-
-          {/* 3. 연락처 */}
-          <div className="form-section">
-            <label className="section-label">
-              <span className="required">*</span> 3. 연락처
-            </label>
-            <div className="info-notice">
-              예약상세정보에 핸드폰번호 마지막4자리가 표시됩니다.
-            </div>
-            <div className="contact-notice">
-              연락처를 제대로 입력안할시 예약이 안됩니다
-            </div>
-            <input
-              type="text"
-              name="contact"
-              value={formData.contact}
-              onChange={handleInputChange}
-              className={`form-input ${contactError ? 'error' : ''}`}
-              placeholder="01012345678"
-              maxLength="11"
-              required
-            />
-            {contactError && (
-              <div className="error-message">
-                {contactError}
+          {/* 묶음 하나: 신청자 */}
+          <fieldset className="srf-group">
+            <legend className="srf-group-title">신청자</legend>
+            <div className="srf-pair">
+              {/* 1. 이름 */}
+              <div className="form-section">
+                <label className="section-label" htmlFor="srf-name">
+                  <span className="required">*</span> 1. 이름
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  id="srf-name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  className="form-input"
+                  placeholder=""
+                  required
+                />
               </div>
-            )}
-          </div>
 
-          {/* 4. 예약날짜 */}
-          <div className="form-section">
-            <label className="section-label">
-              <span className="required">*</span> 4. 예약날짜
-            </label>
-            <div className="time-info">
-              3D프린터는 1회당 4시간/레이저각인기 1회당 2시간(1인당 주 2회로 제한됩니다.)
+              {/* 2. 학과 및 소속 */}
+              <div className="form-section">
+                <label className="section-label" htmlFor="srf-department">
+                  <span className="required">*</span> 2. 학과 및 소속
+                </label>
+                <input
+                  type="text"
+                  name="department"
+                  id="srf-department"
+                  value={formData.department}
+                  onChange={handleInputChange}
+                  className="form-input"
+                  placeholder=""
+                  required
+                />
+              </div>
             </div>
-            <div className="date-input-wrapper">
+
+            {/* 3. 연락처 */}
+            <div className="form-section">
+              <label className="section-label" htmlFor="srf-contact">
+                <span className="required">*</span> 3. 연락처
+              </label>
+              <div className="info-notice">
+                예약상세정보에 핸드폰번호 마지막4자리가 표시됩니다.
+              </div>
+              <div className="contact-notice">
+                연락처를 제대로 입력안할시 예약이 안됩니다
+              </div>
               <input
-                type="date"
-                name="reservationDate"
-                value={formData.reservationDate}
+                type="text"
+                name="contact"
+                id="srf-contact"
+                value={formData.contact}
                 onChange={handleInputChange}
-                className="form-input date-input-field"
+                className={`form-input ${contactError ? 'error' : ''}`}
+                placeholder="01012345678"
+                maxLength="11"
+                inputMode="numeric"
                 required
               />
+              {contactError && (
+                <div className="error-message" role="alert">
+                  {contactError}
+                </div>
+              )}
             </div>
-          </div>
+          </fieldset>
 
-          {/* 5. 시작시간 */}
-          <div className="form-section">
-            <label className="section-label">
-              <span className="required">*</span> 5. 시작시간
-            </label>
-            <div className="time-select-wrapper">
-              <select
-                name="startTime"
-                value={formData.startTime}
-                onChange={handleInputChange}
-                className="form-select time-select"
-                required
-              >
-                <option value="">시간 선택</option>
-                {timeOptions.map(option => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
+          {/* 묶음 둘: 날짜와 시간 */}
+          <fieldset className="srf-group">
+            <legend className="srf-group-title">날짜와 시간</legend>
+            {/* 4. 예약날짜 */}
+            <div className="form-section">
+              <label className="section-label" htmlFor="srf-date">
+                <span className="required">*</span> 4. 예약날짜
+              </label>
+              <div className="time-info">
+                3D프린터는 1회당 4시간/레이저각인기 1회당 2시간(1인당 주 2회로 제한됩니다.)
+              </div>
+              <div className="date-input-wrapper">
+                <input
+                  type="date"
+                  name="reservationDate"
+                  id="srf-date"
+                  value={formData.reservationDate}
+                  onChange={handleInputChange}
+                  className="form-input date-input-field"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="srf-pair">
+              {/* 5. 시작시간 */}
+              <div className="form-section">
+                <label className="section-label" htmlFor="srf-start">
+                  <span className="required">*</span> 5. 시작시간
+                </label>
+                <div className="time-select-wrapper">
+                  <select
+                    name="startTime"
+                    id="srf-start"
+                    value={formData.startTime}
+                    onChange={handleInputChange}
+                    className="form-select time-select"
+                    required
+                  >
+                    <option value="">시간 선택</option>
+                    {timeOptions.map(option => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* 6. 종료시간 */}
+              <div className="form-section">
+                <label className="section-label" htmlFor="srf-end">
+                  <span className="required">*</span> 6. 종료시간
+                </label>
+                <div className="time-select-wrapper">
+                  <select
+                    name="endTime"
+                    id="srf-end"
+                    value={formData.endTime}
+                    onChange={handleInputChange}
+                    className="form-select time-select"
+                    required
+                  >
+                    <option value="">시간 선택</option>
+                    {timeOptions.map(option => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          {/* 묶음 셋: 공간 · 장비. 갈래 표시는 달력과 같은 색 */}
+          <fieldset className="srf-group">
+            <legend className="srf-group-title">공간 · 장비</legend>
+            {/* 7. 공간대여 */}
+            <div className="form-section">
+              <label className="section-label">
+                <span className="srf-mark srf-cat-space" aria-hidden="true"></span>7. 공간대여
+              </label>
+              <div className="checkbox-group">
+                {spaceOptions.map(option => (
+                  <div key={option.value} className="checkbox-item">
+                    <input
+                      type="checkbox"
+                      name="spaceTypes"
+                      id={`space-${option.value}`}
+                      value={option.value}
+                      checked={formData.spaceTypes.includes(option.value)}
+                      onChange={() => handleCheckboxChange('spaceTypes', option.value)}
+                    />
+                    <label htmlFor={`space-${option.value}`}>
+                      {option.label}
+                    </label>
+                  </div>
                 ))}
-              </select>
+              </div>
             </div>
-          </div>
 
-          {/* 6. 종료시간 */}
-          <div className="form-section">
-            <label className="section-label">
-              <span className="required">*</span> 6. 종료시간
-            </label>
-            <div className="time-select-wrapper">
-              <select
-                name="endTime"
-                value={formData.endTime}
-                onChange={handleInputChange}
-                className="form-select time-select"
-                required
-              >
-                <option value="">시간 선택</option>
-                {timeOptions.map(option => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
+            {/* 8. 장비대여 */}
+            <div className="form-section">
+              <label className="section-label">
+                <span className="srf-mark srf-cat-equipment" aria-hidden="true"></span>8. 장비대여
+              </label>
+              <div className="checkbox-group">
+                {equipmentOptions.map(option => (
+                  <div key={option.value} className="checkbox-item">
+                    <input
+                      type="checkbox"
+                      name="equipmentTypes"
+                      id={`equipment-${option.value}`}
+                      value={option.value}
+                      checked={formData.equipmentTypes.includes(option.value)}
+                      onChange={() => handleCheckboxChange('equipmentTypes', option.value)}
+                    />
+                    <label htmlFor={`equipment-${option.value}`}>
+                      {option.label}
+                    </label>
+                  </div>
                 ))}
-              </select>
+              </div>
             </div>
-          </div>
 
-          {/* 7. 공간대여 */}
-          <div className="form-section">
-            <label className="section-label">7. 공간대여</label>
-            <div className="checkbox-group">
-              {spaceOptions.map(option => (
-                <div key={option.value} className="checkbox-item">
-                  <input
-                    type="checkbox"
-                    name="spaceTypes"
-                    id={`space-${option.value}`}
-                    value={option.value}
-                    checked={formData.spaceTypes.includes(option.value)}
-                    onChange={() => handleCheckboxChange('spaceTypes', option.value)}
-                  />
-                  <label htmlFor={`space-${option.value}`}>
-                    <span className="color-indicator" style={{backgroundColor: getItemColor(option.label)}}></span>
-                    {option.label}
-                  </label>
-                </div>
-              ))}
+            {/* 9. 메이커스페이스 */}
+            <div className="form-section">
+              <label className="section-label">
+                <span className="srf-mark srf-cat-maker" aria-hidden="true"></span>9. 메이커스페이스
+              </label>
+              <div className="checkbox-group">
+                {makerSpaceOptions.map(option => (
+                  <div key={option.value} className="checkbox-item">
+                    <input
+                      type="checkbox"
+                      name="makerSpaceTypes"
+                      id={`maker-${option.value}`}
+                      value={option.value}
+                      checked={formData.makerSpaceTypes.includes(option.value)}
+                      onChange={() => handleCheckboxChange('makerSpaceTypes', option.value)}
+                    />
+                    <label htmlFor={`maker-${option.value}`}>
+                      {option.label}
+                    </label>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-
-          {/* 8. 장비대여 */}
-          <div className="form-section">
-            <label className="section-label">8. 장비대여</label>
-            <div className="checkbox-group">
-              {equipmentOptions.map(option => (
-                <div key={option.value} className="checkbox-item">
-                  <input
-                    type="checkbox"
-                    name="equipmentTypes"
-                    id={`equipment-${option.value}`}
-                    value={option.value}
-                    checked={formData.equipmentTypes.includes(option.value)}
-                    onChange={() => handleCheckboxChange('equipmentTypes', option.value)}
-                  />
-                  <label htmlFor={`equipment-${option.value}`}>
-                    <span className="color-indicator" style={{backgroundColor: getItemColor(option.label)}}></span>
-                    {option.label}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 9. 메이커스페이스 */}
-          <div className="form-section">
-            <label className="section-label">9. 메이커스페이스</label>
-            <div className="checkbox-group">
-              {makerSpaceOptions.map(option => (
-                <div key={option.value} className="checkbox-item">
-                  <input
-                    type="checkbox"
-                    name="makerSpaceTypes"
-                    id={`maker-${option.value}`}
-                    value={option.value}
-                    checked={formData.makerSpaceTypes.includes(option.value)}
-                    onChange={() => handleCheckboxChange('makerSpaceTypes', option.value)}
-                  />
-                  <label htmlFor={`maker-${option.value}`}>
-                    <span className="color-indicator" style={{backgroundColor: getItemColor(option.label)}}></span>
-                    {option.label}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
+          </fieldset>
 
           {/* 개인정보 처리 안내 */}
           <div className="privacy-notice">
@@ -951,11 +894,11 @@ function SpaceReservationForm({ onClose, onReservationAdded }) {
 
           {/* 제출 버튼 */}
           <div className="form-actions">
-            <button type="submit" className="submit-btn" disabled={isSubmitting}>
-              {isSubmitting ? '신청 중...' : '신청하기'}
-            </button>
             <button type="button" className="cancel-btn" onClick={onClose}>
               취소
+            </button>
+            <button type="submit" className="submit-btn" disabled={isSubmitting}>
+              {isSubmitting ? '신청 중...' : '신청하기'}
             </button>
           </div>
         </form>

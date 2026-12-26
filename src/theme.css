@@ -1,0 +1,43 @@
+/* 디지털도화서 공통 값. 흰 바탕에 붉은 줄 하나로 짠다. */
+:root {
+  --dh-white: #ffffff;
+  --dh-ink: #1b1918;
+  --dh-ink-2: rgba(27, 25, 24, 0.72); /* 흰 바탕에서 대비 4.5:1 넘음 */
+  --dh-ink-wash: rgba(27, 25, 24, 0.06);
+  --dh-red: #d60011;
+  --dh-line: 1px solid var(--dh-red); /* 칸을 나누는 가는 줄 */
+  --dh-edge: 3px solid var(--dh-red); /* 테두리 굵은 줄 */
+  --dh-pad: 32px; /* 바깥 여백 하나 */
+  --dh-max: 1760px;
+  --dh-nav-h: 64px;
+  --dh-font: 'SUIT', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --dh-fs-body: 17px;
+  --dh-fs-small: 14px; /* 가장 작은 글자 */
+  --dh-fs-mid: clamp(26px, 2.3vw, 34px); /* 이름 글자와 본문 사이 */
+}
+@media (max-width: 699px) {
+  :root {
+    --dh-pad: 16px;
+    --dh-nav-h: 56px;
+  }
+}
+
+.dh-wrap {
+  max-width: var(--dh-max);
+  margin: 0 auto;
+  padding: 0 var(--dh-pad);
+  box-sizing: border-box;
+}
+.dh-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+.dh-focus:focus-visible,
+.dh-root a:focus-visible,
+.dh-root button:focus-visible,
+.dh-nav a:focus-visible,
+.dh-nav button:focus-visible,
+.dh-footer a:focus-visible {
+  outline: 3px solid var(--dh-ink);
+  outline-offset: 2px;
+}

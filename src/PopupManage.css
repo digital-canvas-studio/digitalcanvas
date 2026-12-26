@@ -13,28 +13,27 @@
 
 .popup-manage-header h1 {
   font-size: 2em;
-  color: #333;
+  color: var(--dh-ink);
 }
 
 .btn-new {
   padding: 12px 24px;
-  background-color: #4CAF50;
+  background-color: var(--dh-red);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 16px;
   font-weight: 500;
 }
 
 .btn-new:hover {
-  background-color: #45a049;
+  background-color: var(--dh-red);
 }
 
 .popup-list {
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 0;
   overflow-x: auto;
 }
 
@@ -51,15 +50,15 @@
 }
 
 .popup-table thead {
-  background-color: #f5f5f5;
+  background-color: #f3f3f3;
 }
 
 .popup-table th {
   padding: 15px 10px;
   text-align: left;
   font-weight: 600;
-  color: #333;
-  border-bottom: 2px solid #ddd;
+  color: var(--dh-ink);
+  border-bottom: 2px solid rgba(27, 25, 24, 0.35);
 }
 
 .popup-table td {
@@ -78,55 +77,55 @@
   width: 60px;
   height: 40px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .btn-toggle {
   padding: 6px 16px;
   border: none;
-  border-radius: 20px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
 }
 
 .btn-toggle.active {
-  background-color: #4CAF50;
+  background-color: var(--dh-red);
   color: white;
 }
 
 .btn-toggle.inactive {
-  background-color: #f44336;
+  background-color: var(--dh-ink);
   color: white;
 }
 
 .btn-edit {
   padding: 8px 16px;
-  background-color: #2196F3;
+  background-color: var(--dh-red);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   margin-right: 8px;
   font-size: 14px;
 }
 
 .btn-edit:hover {
-  background-color: #0b7dda;
+  background-color: var(--dh-red);
 }
 
 .btn-delete {
   padding: 8px 16px;
-  background-color: #f44336;
+  background-color: var(--dh-ink);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 14px;
 }
 
 .btn-delete:hover {
-  background-color: #da190b;
+  background-color: var(--dh-ink);
 }
 
 @media (max-width: 768px) {

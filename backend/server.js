@@ -503,7 +503,7 @@ function isAdminToken(req) {
   }
 }
 
-// 비관리자에게 내보내는 예약(2026-12-21): 시간 · 자원만 남기고 이름 · 학과 · 연락처 · 신청자 계정 · 제목 속 이름을 뺀다.
+// 비관리자에게 내보내는 예약(2026-12-21): 시간 · 자원 · 연락처 끝 네 자리만 남기고 이름 · 학과 · 전체 연락처 · 신청자 계정 · 제목 속 이름을 뺀다.
 // 허용한 항목(시간 · 상태 · 자원 이름 · notes 의 자원 키)만으로 새로 만든다. 옛 문서의 다른 칸은 따라가지 않는다.
 const PUBLIC_TOP_KEYS = ['_id', 'start', 'end', 'type', 'status', 'createdAt'];
 const LOOKS_PERSONAL = /\d{2,4}-?\d{3,4}-?\d{4}|@/; // 전화번호 · 이메일 모양
@@ -527,6 +527,9 @@ function toPublicSchedule(doc) {
       makerSpaceTypes: safeLabels(parsed.makerSpaceTypes),
     };
     if (parsed.isAdminCreated === true) kept.isAdminCreated = true;
+    // 본인 예약인지 확인할 수 있게 연락처 끝 네 자리만 낸다(2026-12-26). 전체 번호 · 이름은 내보내지 않는다.
+    const digits = String(parsed.contact || '').replace(/\D/g, '');
+    if (o.title !== '수리중' && digits.length >= 8) kept.contactLast4 = digits.slice(-4);
     o.notes = JSON.stringify(kept);
   } else {
     o.notes = '';

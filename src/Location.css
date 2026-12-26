@@ -1,67 +1,71 @@
-.location-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-}
-
+/* 오시는 길: 주소 · 전화 · 운영시간을 크게, 지도는 옆에 */
 .location-content {
-  display: flex;
-  gap: 2rem;
-  background-color: #fff;
-  padding: 2rem;
-  border-radius: 8px;
-  border: 1px solid #ddd;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 24px;
+  align-items: start;
 }
-
+.location-facts {
+  margin: 0 0 32px;
+}
+.location-facts > div {
+  border-top: var(--dh-line);
+  padding: 16px 0 20px;
+}
+.location-facts > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.location-facts dt {
+  font-weight: 700;
+}
+.location-facts dd {
+  margin: 4px 0 0;
+  font-size: var(--dh-fs-mid);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.location-facts a {
+  color: var(--dh-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--dh-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.location-facts a:hover {
+  color: var(--dh-red);
+}
+.location-mapbox {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: var(--dh-line);
+}
 .location-map {
-  flex: 2;
-  min-height: 450px;
-  border-radius: 8px;
-  overflow: hidden;
+  position: absolute;
+  inset: 0;
 }
-
-.location-info {
-  flex: 1;
+/* 지도가 못 뜬 때: 빈 상자 대신 주소와 카카오맵 고리 */
+.location-nomap {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-}
-
-.location-info h2 {
-  margin-top: 0;
-  font-size: 1.5rem;
-  border-bottom: 2px solid #f0f0f0;
-  padding-bottom: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.location-info p {
-  margin: 0.5rem 0;
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-.location-info p strong {
-  font-weight: 600;
-  margin-right: 0.5rem;
-  color: #333;
-}
-
-.api-key-missing {
-  display: flex;
   align-items: center;
   justify-content: center;
-  height: 500px;
-  background-color: #e9ecef;
-  color: #6c757d;
-  font-size: 1.2rem;
-  font-weight: 500;
-  border-radius: 8px;
+  padding: 24px;
   text-align: center;
+  background: var(--dh-white);
 }
-
-@media (max-width: 768px) {
+.location-nomap p {
+  margin: 0;
+}
+@media (max-width: 899px) {
   .location-content {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
   }
-} 
+  .location-nomap {
+    padding: 16px;
+  }
+}

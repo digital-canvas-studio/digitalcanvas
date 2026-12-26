@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthContext from './context/AuthContext';
 import api from './api';
+import TrainingStats from './TrainingStats';
 import './Statistics.css';
 
 function Statistics() {
@@ -10,6 +11,9 @@ function Statistics() {
   const [schedules, setSchedules] = useState([]);
   const [selectedMonth, setSelectedMonth] = useState(new Date());
   const [statistics, setStatistics] = useState({});
+  const [loaded, setLoaded] = useState({ month: '', state: '' }); // 지금 가진 숫자가 어느 달 것인지
+  const monthId = `${selectedMonth.getFullYear()}-${selectedMonth.getMonth() + 1}`;
+  const status = loaded.month === monthId ? loaded.state : 'loading'; // loading | ready | error
   const [showSpaceDetail, setShowSpaceDetail] = useState(false);
   const [spaceDetailStats, setSpaceDetailStats] = useState({});
 
@@ -21,11 +25,16 @@ function Statistics() {
     }
   }, [token, navigate]);
 
+  // 달을 넘긴 뒤 늦게 온 앞 달 응답은 버린다(다른 달 숫자가 남지 않게).
   useEffect(() => {
-    fetchSchedules();
+    let current = true;
+    fetchSchedules(() => current);
+    return () => {
+      current = false;
+    };
   }, [selectedMonth]);
 
-  const fetchSchedules = async () => {
+  const fetchSchedules = async (isCurrent) => {
     try {
       // 선택된 월의 시작일과 종료일 계산
       const year = selectedMonth.getFullYear();
@@ -42,6 +51,7 @@ function Statistics() {
           end: endDate.toISOString()
         }
       });
+      if (!isCurrent()) return;
       const data = response.data;
 
       console.log('[Statistics] API 응답 데이터 개수:', data.length);
@@ -51,8 +61,10 @@ function Statistics() {
 
       setSchedules(data);
       calculateStatistics(data);
+      setLoaded({ month: monthId, state: 'ready' });
     } catch (error) {
       console.error('Error fetching schedules:', error);
+      if (isCurrent()) setLoaded({ month: monthId, state: 'error' });
     }
   };
 
@@ -346,7 +358,7 @@ function Statistics() {
   return (
     <div className="page-container statistics-container">
       <div className="page-header">
-        <h1>예약 실적</h1>
+        <h1>실적</h1>
       </div>
 
       {/* 월 선택 */}
@@ -358,6 +370,10 @@ function Statistics() {
       </div>
 
       {/* 통계 테이블 */}
+      <h2 className="stat-title">예약</h2>
+      {status === 'loading' && <p className="pages-state">예약 자료를 불러오고 있습니다.</p>}
+      {status === 'error' && <p className="pages-state">예약 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>}
+      {status === 'ready' && (
       <div className="statistics-table-container">
         <table className="statistics-table">
           <thead>
@@ -365,8 +381,8 @@ function Statistics() {
               <th>주차</th>
               <th>공간대여</th>
               <th>장비대여</th>
-              <th>3D프린터</th>
-              <th>레이저각인기</th>
+              <th>3D<wbr />프린터</th>
+              <th>레이저<wbr />각인기</th>
               <th>주간 합계</th>
             </tr>
           </thead>
@@ -400,6 +416,12 @@ function Statistics() {
           </tfoot>
         </table>
       </div>
+      )}
+
+      {/* 이수자 목록은 관리자만 받을 수 있다 */}
+      {user && user.role === 'admin' && (
+        <TrainingStats year={selectedMonth.getFullYear()} month={selectedMonth.getMonth() + 1} />
+      )}
 
       {/* 공간별 상세 통계 모달 */}
       {showSpaceDetail && (

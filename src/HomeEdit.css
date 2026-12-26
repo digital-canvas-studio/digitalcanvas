@@ -12,21 +12,19 @@
 .about-edit-form input[type="text"] {
   width: 100%;
   padding: 0.8rem 1rem;
-  border: 1px solid #dee2e6;
-  border-radius: 6px;
+  border: 1px solid rgba(27, 25, 24, 0.35);
+  border-radius: 0;
   font-size: 1rem;
-  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .about-edit-form input[type="text"]:focus {
   outline: none;
   border-color: #868e96;
-  box-shadow: 0 0 0 2px rgba(52, 58, 64, 0.1);
 }
 
 .editor-container {
-  border: 1px solid #dee2e6;
-  border-radius: 6px;
+  border: 1px solid rgba(27, 25, 24, 0.35);
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -35,24 +33,24 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.75rem;
-  background-color: #f8f9fa;
-  border-bottom: 1px solid #dee2e6;
+  background-color: #f3f3f3;
+  border-bottom: 1px solid rgba(27, 25, 24, 0.35);
 }
 
 .menu-bar button {
   background: #ffffff;
-  border: 1px solid #ced4da;
+  border: 1px solid rgba(27, 25, 24, 0.35);
   color: #495057;
   padding: 0.4rem 0.7rem;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   font-weight: 500;
 }
 
 .menu-bar button.is-active {
-  background-color: #343a40;
+  background-color: var(--dh-ink);
   color: #fff;
-  border-color: #343a40;
+  border-color: var(--dh-ink);
 }
 
 .menu-bar button svg {
@@ -76,8 +74,7 @@
   height: auto;
   display: block;
   margin: 1.5rem auto;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 0;
 }
 
 .image-url-input-container {
@@ -88,18 +85,18 @@
 
 .image-url-input {
   flex-grow: 1;
-  border: 1px solid #ccc;
+  border: 1px solid rgba(27, 25, 24, 0.35);
   padding: 0.5rem;
-  border-radius: 3px;
+  border-radius: 0;
   font-size: 0.9rem;
 }
 
 .image-url-submit-btn {
-  background: #000;
+  background: var(--dh-ink);
   color: #fff;
   border: none;
   padding: 0.5rem 1rem;
-  border-radius: 3px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 0.9rem;
 }
@@ -107,17 +104,17 @@
 .btn-submit {
   display: inline-block;
   padding: 0.75rem 1.5rem;
-  border-radius: 4px;
+  border-radius: 0;
   text-decoration: none;
   font-weight: 600;
   cursor: pointer;
-  background-color: #000;
+  background-color: var(--dh-ink);
   color: white;
-  border: 1px solid #000;
+  border: 1px solid var(--dh-ink);
   font-size: 1rem;
 }
 
 .btn-submit:hover {
-  background-color: #333;
-  border-color: #333;
+  background-color: var(--dh-ink);
+  border-color: var(--dh-ink);
 } 

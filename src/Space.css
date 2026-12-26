@@ -1,59 +1,129 @@
-.space-list-container {
+/* 공간 목록 · 상세. 첫 화면 공간 절과 같은 말투: 이름이 크게, 사진이 옆에. */
+.sp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sp-list li {
+  border-top: var(--dh-line);
+}
+.sp-list li:first-child {
+  border-top: 0;
+}
+.sp-item {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 24px;
+  align-items: start;
+  padding: 28px 0 40px;
+  color: var(--dh-ink);
+  text-decoration: none;
+}
+.sp-list li:first-child .sp-item {
+  padding-top: 0;
+}
+.sp-words {
+  display: block;
+}
+.sp-name {
+  display: block;
+  font-size: clamp(32px, 3.4vw, 52px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.sp-text {
+  display: block;
+  margin-top: 8px;
+}
+.sp-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--dh-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.sp-item:hover .sp-name,
+.sp-item:hover .sp-more {
+  color: var(--dh-red);
+}
+.sp-photo {
+  display: block;
+}
+.sp-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 640px;
+  object-fit: contain;
+  object-position: left top;
+}
+
+/* ── 상세 ── */
+.sp-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 24px;
+  align-items: start;
+}
+.sp-detail-words {
+  position: sticky;
+  top: calc(var(--dh-nav-h) + 16px);
+}
+.sp-detail-lead {
+  margin: 0 0 28px;
+  font-size: var(--dh-fs-mid);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.sp-detail-go {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem; /* 아이템 사이의 간격 */
-  justify-content: center; /* 중앙 정렬 */
+  gap: 12px;
+}
+/* 본문: 글은 읽기 좋은 폭으로, 사진은 칸 폭 전체로 */
+.sp-detail .post-content {
+  max-width: none;
+}
+.sp-detail .post-content > p,
+.sp-detail .post-content > h2,
+.sp-detail .post-content > h3 {
+  max-width: 34em;
+}
+.sp-detail .post-content img {
+  margin: 0 0 24px;
+}
+.sp-detail .post-content img + p,
+.sp-detail .post-content img + h2 {
+  margin-top: 16px;
 }
 
-.space-item {
-  flex-basis: calc(33.333% - 1.5rem); /* 한 줄에 3개씩, gap을 고려하여 계산 */
-  text-decoration: none;
-  color: inherit;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-  cursor: pointer;
-  display: block;
-  position: relative;
-  z-index: 1;
-  pointer-events: auto;
-}
-
-.space-item:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-}
-
-.space-item-image {
-  width: 100%;
-  height: 200px; /* 이미지 높이를 약간 줄여서 4개 배치에 어울리게 함 */
-  object-fit: cover;
-  display: block;
-}
-
-.space-item-title {
-  padding: 1rem;
-  background-color: #f8f9fa;
-  text-align: center;
-  font-weight: bold;
-}
-
-/* 화면이 작아질 때를 위한 반응형 처리 */
-@media (max-width: 1200px) {
-  .space-item {
-    flex-basis: calc(50% - 1.5rem); /* 한 줄에 2개 */
+@media (max-width: 899px) {
+  .sp-item {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+    padding: 24px 0 32px;
+  }
+  /* 좁은 화면에서는 사진이 먼저, 이름이 아래 */
+  .sp-item .sp-photo {
+    order: -1;
+  }
+  .sp-photo img {
+    max-height: 520px;
+  }
+  .sp-more {
+    margin-top: 4px;
+  }
+  .sp-detail {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+  .sp-detail-words {
+    position: static;
   }
 }
-
-@media (max-width: 992px) {
-  .space-item {
-    flex-basis: 100%; /* 한 줄에 1개 */
-  }
-}
-
-@media (max-width: 768px) {
-  .space-item {
-    flex-basis: 100%; /* 한 줄에 1개 */
-  }
-} 

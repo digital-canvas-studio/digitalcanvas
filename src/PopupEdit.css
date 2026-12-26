@@ -13,28 +13,27 @@
 
 .popup-edit-header h1 {
   font-size: 2em;
-  color: #333;
+  color: var(--dh-ink);
 }
 
 .btn-back {
   padding: 10px 20px;
-  background-color: #757575;
+  background-color: var(--dh-ink);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 14px;
 }
 
 .btn-back:hover {
-  background-color: #616161;
+  background-color: var(--dh-ink);
 }
 
 .popup-form {
   background: white;
   padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 0;
 }
 
 .form-group {
@@ -45,7 +44,7 @@
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
-  color: #333;
+  color: var(--dh-ink);
 }
 
 .form-group input[type="text"],
@@ -54,8 +53,8 @@
 .form-group textarea {
   width: 100%;
   padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  border: 1px solid rgba(27, 25, 24, 0.35);
+  border-radius: 0;
   font-size: 14px;
   box-sizing: border-box;
 }
@@ -68,15 +67,15 @@
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #2196F3;
+  border-color: var(--dh-red);
 }
 
 .image-preview {
   margin-top: 15px;
   padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: #f9f9f9;
+  border: 1px solid rgba(27, 25, 24, 0.35);
+  border-radius: 0;
+  background-color: #f3f3f3;
 }
 
 .image-preview img {
@@ -84,7 +83,7 @@
   max-height: 300px;
   display: block;
   margin: 0 auto;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .form-group-row {
@@ -114,7 +113,7 @@
 .form-group-checkbox span {
   font-size: 16px;
   font-weight: 500;
-  color: #333;
+  color: var(--dh-ink);
 }
 
 .form-actions {
@@ -126,21 +125,21 @@
 .btn-submit {
   flex: 1;
   padding: 12px 24px;
-  background-color: #4CAF50;
+  background-color: var(--dh-red);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 16px;
   font-weight: 500;
 }
 
 .btn-submit:hover:not(:disabled) {
-  background-color: #45a049;
+  background-color: var(--dh-red);
 }
 
 .btn-submit:disabled {
-  background-color: #cccccc;
+  background-color: rgba(27, 25, 24, 0.35);
   cursor: not-allowed;
 }
 
@@ -158,17 +157,17 @@
 .add-image-row input {
   flex: 1;
   padding: 10px 15px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  border: 1px solid rgba(27, 25, 24, 0.35);
+  border-radius: 0;
   font-size: 14px;
 }
 
 .btn-add-image {
   padding: 10px 20px;
-  background-color: #000000;
+  background-color: var(--dh-ink);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
@@ -176,7 +175,7 @@
 }
 
 .btn-add-image:hover {
-  background-color: #333;
+  background-color: var(--dh-ink);
 }
 
 .image-list {
@@ -191,9 +190,9 @@
   align-items: center;
   gap: 15px;
   padding: 10px;
-  background-color: #f8f9fa;
-  border-radius: 4px;
-  border: 1px solid #dee2e6;
+  background-color: #f3f3f3;
+  border-radius: 0;
+  border: 1px solid rgba(27, 25, 24, 0.35);
 }
 
 .image-preview-small {
@@ -201,8 +200,8 @@
   height: 80px;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 4px;
-  background-color: #e9ecef;
+  border-radius: 0;
+  background-color: #f3f3f3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -223,33 +222,33 @@
 
 .btn-remove-image {
   padding: 6px 12px;
-  background-color: #dc3545;
+  background-color: var(--dh-ink);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 13px;
   white-space: nowrap;
 }
 
 .btn-remove-image:hover {
-  background-color: #c82333;
+  background-color: var(--dh-ink);
 }
 
 .btn-cancel {
   flex: 1;
   padding: 12px 24px;
-  background-color: #f44336;
+  background-color: var(--dh-ink);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 16px;
   font-weight: 500;
 }
 
 .btn-cancel:hover {
-  background-color: #da190b;
+  background-color: var(--dh-ink);
 }
 
 @media (max-width: 768px) {
